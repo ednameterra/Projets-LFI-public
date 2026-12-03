@@ -2026,7 +2026,7 @@ function setCantons(on) {
     if (!map.getPane("cantons")) { const pn = map.createPane("cantons"); if (pn && pn.style) pn.style.zIndex = 440; }
     const feats = [];
     Object.entries(CANTONS).forEach(([code, c]) => c.lines.forEach(l => feats.push({ type: "Feature", properties: { canton: code, nom: c.nom }, geometry: { type: "LineString", coordinates: l } })));
-    cantonsLayer = L.geoJSON({ type: "FeatureCollection", features: feats }, { pane: "cantons", interactive: false, style: { color: "#4C0297", weight: 2.2, opacity: .9, dashArray: "6 5" } });
+    cantonsLayer = L.geoJSON({ type: "FeatureCollection", features: feats }, { pane: "cantons", interactive: false, style: { color: "#FFFFFF", weight: 2.6, opacity: .95, dashArray: "7 5" } });
   }
   if (on) cantonsLayer.addTo(map); else if (cantonsLayer) map.removeLayer(cantonsLayer);
 }
