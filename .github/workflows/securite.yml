@@ -1,0 +1,56 @@
+name: Securite
+
+# Analyse de securite a chaque commit (alignee sur les consignes IA :
+# detection de secrets + audit des dependances si le depot en acquiert).
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Detection de secrets (gitleaks)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Scanner les secrets (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  dependances:
+    name: Audit des dependances (SCA)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Recuperer le depot
+        uses: actions/checkout@v4
+
+      - name: Preparer Python
+        if: hashFiles('**/requirements*.txt') != ''
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: pip-audit (Python)
+        if: hashFiles('**/requirements*.txt') != ''
+        run: |
+          pip install pip-audit
+          pip-audit -r $(git ls-files '**/requirements*.txt' | tr '\n' ' ') --strict
+
+      - name: Audit des dependances JavaScript
+        if: hashFiles('**/package.json') != ''
+        run: |
+          for f in $(git ls-files '**/package.json'); do
+            dir=$(dirname "$f")
+            (cd "$dir" && npm audit --audit-level=high)
+          done
+
+      - name: Aucune dependance a auditer
+        if: hashFiles('**/requirements*.txt') == '' && hashFiles('**/package.json') == ''
+        run: echo "Aucune dependance declaree dans ce depot - rien a auditer (SCA non applicable)."
