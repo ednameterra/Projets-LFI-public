@@ -145,6 +145,8 @@
   #hoverInfo .hi-name { font-weight: 700; }
   #hoverInfo .hi-sub { font-size: 0.8rem; margin-top: 2px; }
   #hoverInfo .hi-more { font-size: .72rem; color: #55554f; margin-top: 1px; }
+  .cant-list { margin: 4px 0 0; padding-left: 18px; font-size: .8rem; line-height: 1.55; color: #3d3f3c; }
+  .cant-list .can-n { color: #77776f; font-size: .72rem; white-space: nowrap; }
   .canton-lbl { background: none; border: none; }
   .canton-lbl-in { display: inline-block; transform: translate(-50%, -50%); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px #212320, 0 0 3px #212320, 0 1px 2px #212320; }
   #hoverInfo .hi-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid #21232055; vertical-align: -1px; margin-right: 6px; }
@@ -381,6 +383,7 @@
         <summary class="section-title">Cantons</summary>
         <div class="fold-body">
           <button class="ghost" id="cantonsToggle" style="width:100%">Afficher les cantons</button>
+          <div id="cantonsList" style="margin-top:8px"></div>
         </div>
       </details>
 
@@ -2043,6 +2046,16 @@ function setCantons(on) {
   if (on) cantonsLabels.addTo(map); else if (cantonsLabels) map.removeLayer(cantonsLabels);
 }
 document.getElementById("cantonsToggle").onclick = () => setCantons(!cantonsOn);
+(function buildCantonsList() {
+  const el = document.getElementById("cantonsList");
+  if (!el) return;
+  const cnt = {};
+  Object.entries(CANTON_OF).forEach(([c, k]) => { cnt[k] = (cnt[k] || 0) + 1; });
+  el.innerHTML = '<ul class="cant-list">' + Object.keys(CANTONS)
+    .sort((a, b) => CANTONS[a].nom.localeCompare(CANTONS[b].nom, "fr"))
+    .map(k => '<li><b>' + escapeHtml(CANTONS[k].nom) + '</b> <span class="can-n">' + (cnt[k] || 0) + ' comm.</span></li>')
+    .join("") + '</ul>';
+})();
 geocodeMissingActions();
 dedupeGAAP();
 migrateDomiciliations();
