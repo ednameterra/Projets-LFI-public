@@ -1511,30 +1511,31 @@ function dedupeColors() {
 
 // ma = membres actifs, releves sur actionpopulaire.fr (11/2025)
 const GA_AP = [
-  { n: "Limoux Causes Communes", u: "https://actionpopulaire.fr/groupes/c9b7b3eb-90aa-4fa4-94e2-347e00d02527/", c: "11206#0", ma: 8 },
-  { n: "Groupe d'action Limoux et environs", u: "https://actionpopulaire.fr/groupes/892287be-9883-4355-b935-53554e58bd83/", c: "11206#1", ma: 2 },
-  { n: "Résistance - Limoux", u: "https://actionpopulaire.fr/groupes/487da4c9-49b4-4605-bd09-fdac8a6bf7ba/", c: "11206#2", ma: 22 },
-  { n: "Insoumis chauriens", u: "https://actionpopulaire.fr/groupes/ef570aa9-cc8b-4253-a301-40647153968a/", c: "11076", ma: 16 },
-  { n: "Groupe d'action de La Piège", u: "https://actionpopulaire.fr/groupes/c55037ac-4552-4968-953a-fe63dfcca051/", c: "11291", ma: 3 },
-  { n: "Groupe action Saint Pierre Lagrasse", u: "https://actionpopulaire.fr/groupes/5ce99776-c9bf-4ad0-8760-a817993edb41/", c: "11363", ma: 4 },
-  { n: "Groupe d'Action des Corbières occidentales", u: "https://actionpopulaire.fr/groupes/548e85f6-5398-4cac-9a98-29d3c9b142a1/", c: "11065", ma: 4 },
-  { n: "Sougraigne", u: "https://actionpopulaire.fr/groupes/96e776f1-ffe4-442a-a0df-0882b8a4f7a8/", c: "11381", ma: 8 },
-  { n: "Groupe d'action populaire de Bram", u: "https://actionpopulaire.fr/groupes/5db923cf-069f-445b-869a-32bdf465634a/", c: "11049", ma: 15 },
-  { n: "Montolieu Insoumise", u: "https://actionpopulaire.fr/groupes/948482e0-ed83-4342-b4ef-18ec283ede75/", c: "11253", ma: 15 },
-  { n: "HVA (Haute Vallée Audoise)", u: "https://actionpopulaire.fr/groupes/15722688-bbc8-433e-917c-5da2b41e19dc/", c: "11103", ma: 21 },
-  { n: "GA Insoumis du Quercorb", u: "https://actionpopulaire.fr/groupes/38a8076b-b35c-4690-9842-aa1d8d973777/", c: "11091", ma: 8 }
+  { n: "Limoux Causes Communes", u: "https://actionpopulaire.fr/groupes/c9b7b3eb-90aa-4fa4-94e2-347e00d02527/", c: "11206#0", ma: 8, t: ["11206#0","11003","11039","11045","11046","11078","11119","11120","11121","11142","11207","11211","11214","11274","11294","11323","11338","11376","11394","11427"] },
+  { n: "Groupe d'action Limoux et environs", u: "https://actionpopulaire.fr/groupes/892287be-9883-4355-b935-53554e58bd83/", c: "11206#1", ma: 2, t: ["11206#1"] },
+  { n: "Résistance - Limoux", u: "https://actionpopulaire.fr/groupes/487da4c9-49b4-4605-bd09-fdac8a6bf7ba/", c: "11206#2", ma: 22, t: ["11206#2"] },
+  { n: "Insoumis chauriens", u: "https://actionpopulaire.fr/groupes/ef570aa9-cc8b-4253-a301-40647153968a/", c: "11076", ma: 16, t: ["11076"] },
+  { n: "Groupe d'action de La Piège", u: "https://actionpopulaire.fr/groupes/c55037ac-4552-4968-953a-fe63dfcca051/", c: "11291", ma: 3, t: ["11291"], off: true },
+  { n: "Groupe action Saint Pierre Lagrasse", u: "https://actionpopulaire.fr/groupes/5ce99776-c9bf-4ad0-8760-a817993edb41/", c: "11363", ma: 4, t: ["11363"], off: true },
+  { n: "Groupe d'Action des Corbières occidentales", u: "https://actionpopulaire.fr/groupes/548e85f6-5398-4cac-9a98-29d3c9b142a1/", c: "11065", ma: 4, t: ["11065"], off: true },
+  { n: "Sougraigne", u: "https://actionpopulaire.fr/groupes/96e776f1-ffe4-442a-a0df-0882b8a4f7a8/", c: "11381", ma: 8, t: ["11381"], off: true },
+  { n: "Groupe d'action populaire de Bram", u: "https://actionpopulaire.fr/groupes/5db923cf-069f-445b-869a-32bdf465634a/", c: "11049", ma: 15, t: ["11049","11009","11034","11059","11136","11153","11192","11193","11254","11281","11308","11434","11070","11361","11439"] },
+  { n: "Montolieu Insoumise", u: "https://actionpopulaire.fr/groupes/948482e0-ed83-4342-b4ef-18ec283ede75/", c: "11253", ma: 15, t: ["11253","11011","11052","11054","11089","11115","11150","11156","11182","11189","11259","11339","11357","11367","11404","11407","11428"] },
+  { n: "HVA (Haute Vallée Audoise)", u: "https://actionpopulaire.fr/groupes/15722688-bbc8-433e-917c-5da2b41e19dc/", c: "11103", ma: 21, t: ["11103","11168","11209","11304","11341","11347","11350","11352","11377","11287"] },
+  { n: "GA Insoumis du Quercorb", u: "https://actionpopulaire.fr/groupes/38a8076b-b35c-4690-9842-aa1d8d973777/", c: "11091", ma: 8, t: ["11316","11336","11424","11091","11333","11249","11380","11107","11100","11282","11080","11400"] }
 ];
 function mergeGAAP() {
   let added = 0, assigned = 0;
-  GA_AP.forEach(({ n, c, ma }) => {
+  GA_AP.forEach(({ n, c, ma, t, off }) => {
     if (gaSuppr.some(s => normGAName(s) === normGAName(n))) return;
     if (groupements.some(g => normGAName(g.nom) === normGAName(n))) return;
     const color = pickColor();
-    const g = { id: "g" + Date.now() + "-" + added, nom: n, color, communes: [] };
+    const g = { id: "g" + Date.now() + "-" + added, nom: n, color, communes: t ? t.slice() : [] };
     if (typeof ma === "number") g.ma = ma;
+    if (off) g.actif = false; // statut officiel (GA en pause dans l etat de reference)
     groupements.push(g);
     added++;
-    if (!groupements.some(x => x !== g && x.communes.includes(c))) { g.communes.push(c); assigned++; }
+    if (!g.communes.includes(c) && !groupements.some(x => x !== g && x.communes.includes(c))) { g.communes.push(c); assigned++; }
   });
   return { added, assigned };
 }
