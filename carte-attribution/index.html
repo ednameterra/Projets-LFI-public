@@ -145,8 +145,15 @@
   #hoverInfo .hi-name { font-weight: 700; }
   #hoverInfo .hi-sub { font-size: 0.8rem; margin-top: 2px; }
   #hoverInfo .hi-more { font-size: .72rem; color: #55554f; margin-top: 1px; }
-  .cant-list { margin: 4px 0 0; padding-left: 18px; font-size: .8rem; line-height: 1.55; color: #3d3f3c; }
-  .cant-list .can-n { color: #77776f; font-size: .72rem; white-space: nowrap; }
+  #hoverInfo .hi-abst { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #4C029740; }
+  #hoverInfo .hi-abst .ha-lbl { font-size: .72rem; color: #55554f; text-transform: uppercase; letter-spacing: .4px; }
+  #hoverInfo .hi-abst .ha-val { font-size: 1.08rem; font-weight: 700; color: #4C0297; white-space: nowrap; }
+  #hoverInfo .hi-det { font-size: .74rem; color: #55554f; margin-top: 1px; }
+  .cant-list { margin: 4px 0 0; padding: 0; list-style: none; font-size: .85rem; line-height: 1.9; color: #3d3f3c; }
+  .cant-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px dotted #e2e2dc; }
+  .cant-list li:last-child { border-bottom: none; }
+  .cant-list .cn { font-weight: 600; }
+  .cant-list .cc { color: #77776f; font-size: .72rem; white-space: nowrap; }
   .canton-lbl { background: none; border: none; }
   .canton-lbl-in { display: inline-block; transform: translate(-50%, -50%); color: #fff; font-size: 11px; font-weight: 700; white-space: nowrap; pointer-events: none; text-shadow: 0 0 3px #212320, 0 0 3px #212320, 0 1px 2px #212320; }
   #hoverInfo .hi-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; border: 1px solid #21232055; vertical-align: -1px; margin-right: 6px; }
@@ -327,7 +334,7 @@
         Sélectionnez un <b>groupement</b> ci-dessous, puis cliquez sur les communes de la carte pour les lui attribuer.
         Une commune ne peut appartenir qu'à <b>un seul</b> groupement : l'attribution est automatiquement retirée à l'ancien.
         ⚠ <b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza). <b>Limoux</b> est découpée en 3 secteurs, un par GA limouxin.
-      <li>Le bouton <b>« Cantons »</b> (panneau de gauche) affiche ou masque les frontières des 11 cantons de la circonscription (trait violet pointillé, découpage officiel INSEE).</li>
+      <li>Le bouton <b>« Cantons »</b> (panneau de gauche) affiche ou masque les frontières des 11 cantons de la circonscription (trait blanc pointillé, découpage officiel INSEE).</li>
       </div>
 
       <details class="fold" id="foldGrp" open>
@@ -670,10 +677,10 @@ function abstentionLine(code) {
   const b = code.split("#")[0];
   const v = abstData()[b];
   const c = (ABST_COUNTS[abstRound] || {})[b];
-  const det = c ? `<div class="hi-more">${c[1].toLocaleString("fr-FR")} abstentions sur ${c[0].toLocaleString("fr-FR")} inscrit·es</div>` : "";
+  const det = c ? `<div class="hi-det">${c[1].toLocaleString("fr-FR")} abstentions · ${c[0].toLocaleString("fr-FR")} inscrit·es</div>` : "";
   return v == null
     ? `<div class="hi-sub">Abstention ${abstLabel()} : données indisponibles</div>`
-    : `<div class="hi-sub">Abstention ${abstLabel()} : <b>${v.toLocaleString("fr-FR")} %</b></div>` + det;
+    : `<div class="hi-abst"><span class="ha-lbl">Abstention ${abstLabel()}</span><span class="ha-val">${v.toLocaleString("fr-FR")} %</span></div>` + det;
 }
 function currentStyle(code) {
   if (abstentionMode || votesMode) {
@@ -2051,9 +2058,10 @@ document.getElementById("cantonsToggle").onclick = () => setCantons(!cantonsOn);
   if (!el) return;
   const cnt = {};
   Object.entries(CANTON_OF).forEach(([c, k]) => { cnt[k] = (cnt[k] || 0) + 1; });
+  const strip = n => n.replace(/^(Le |La |Les |L')/, "");
   el.innerHTML = '<ul class="cant-list">' + Object.keys(CANTONS)
-    .sort((a, b) => CANTONS[a].nom.localeCompare(CANTONS[b].nom, "fr"))
-    .map(k => '<li><b>' + escapeHtml(CANTONS[k].nom) + '</b> <span class="can-n">' + (cnt[k] || 0) + ' comm.</span></li>')
+    .sort((a, b) => strip(CANTONS[a].nom).localeCompare(strip(CANTONS[b].nom), "fr"))
+    .map(k => '<li><span class="cn">' + escapeHtml(CANTONS[k].nom) + '</span><span class="cc">' + (cnt[k] || 0) + ' comm.</span></li>')
     .join("") + '</ul>';
 })();
 geocodeMissingActions();
