@@ -145,9 +145,9 @@
   #hoverInfo .hi-name { font-weight: 700; }
   #hoverInfo .hi-sub { font-size: 0.8rem; margin-top: 2px; }
   #hoverInfo .hi-more { font-size: .72rem; color: #55554f; margin-top: 1px; }
-  #hoverInfo .hi-abst { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-top: 5px; padding-top: 5px; border-top: 1px solid #4C029740; }
-  #hoverInfo .hi-abst .ha-lbl { font-size: .72rem; color: #55554f; text-transform: uppercase; letter-spacing: .4px; }
-  #hoverInfo .hi-abst .ha-val { font-size: 1.08rem; font-weight: 700; color: #4C0297; white-space: nowrap; }
+  #hoverInfo .hi-abst { margin-top: 5px; padding-top: 5px; border-top: 1px solid #4C029740; }
+  #hoverInfo .hi-abst .ha-lbl { display: block; font-size: .72rem; color: #55554f; text-transform: uppercase; letter-spacing: .4px; }
+  #hoverInfo .hi-abst .ha-val { display: block; font-size: 1.15rem; font-weight: 700; color: #4C0297; }
   #hoverInfo .hi-det { font-size: .74rem; color: #55554f; margin-top: 1px; }
   .cant-list { margin: 4px 0 0; padding: 0; list-style: none; font-size: .85rem; line-height: 1.9; color: #3d3f3c; }
   .cant-list li { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; border-bottom: 1px dotted #e2e2dc; }
@@ -337,7 +337,7 @@
       <li>Le bouton <b>« Cantons »</b> (panneau de gauche) affiche ou masque les frontières des 11 cantons de la circonscription (trait blanc pointillé, découpage officiel INSEE).</li>
       </div>
 
-      <details class="fold" id="foldGrp" open>
+      <details class="fold" id="foldGrp">
         <summary class="section-title">Groupements <span id="brushMode" style="text-transform:none;letter-spacing:0"></span></summary>
         <div class="fold-body">
           <div id="newGrpRow">
@@ -1725,7 +1725,7 @@ function load() {
       groupements = d.groupements;
       groupements.forEach(g => { g.nom = fixNomCoquille(g.nom); });
       dedupeColors();
-      activeGroup = d.activeGroup || null;
+      activeGroup = null; // selection toujours vierge a l ouverture (pinceau non restaure)
       gaSuppr = Array.isArray(d.gaSuppr) ? d.gaSuppr : [];
     }
   } catch {}
@@ -2152,9 +2152,11 @@ save();
         saveActions();
       }
       dedupeColors();
+      activeGroup = null; // rien de selectionne apres l integration d un lien
       save();
       try { history.replaceState(null, "", location.pathname + location.search); } catch {}
       renderAgenda();
+      renderGroupements();
       geocodeMissingActions();
       setTimeout(() => showToast(addC + addG + addA + supG + statut || conflits ? "Fusion effectuée : +" + addC + " commune(s), +" + addG + " groupement(s), +" + addA + " action(s)" + (supG ? ", " + supG + " groupement(s) supprimé(s)" : "") + (statut ? ", " + statut + " désactivation(s)" : "") + (conflits ? ", " + conflits + " conflit(s) ignoré(s) (commune déjà prise chez vous)" : "") + "." : "Rien de nouveau : ce lien est déjà intégré à votre version."), 400);
     }
