@@ -35,7 +35,7 @@ function carteSVG(e) {
   <line x1="40" y1="235" x2="560" y2="235" stroke="#e6e1d5" stroke-width="2"/>
   <text x="40" y="290" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">PRÉSENCE AUX VOTES RÉCENTS</text>
   <text x="40" y="365" fill="#17203a" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="800">${taux}<tspan font-size="44"> %</tspan></text>
-  <text x="40" y="395" fill="#5c6678" font-family="sans-serif" font-size="16">sur ${s.scrutins || 0} scrutins (${s.absents || 0} absences)</text>
+  <text x="40" y="415" fill="#5c6678" font-family="sans-serif" font-size="16">sur ${s.scrutins || 0} scrutins (${s.absents || 0} absences)</text>
   <text x="40" y="465" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">AMENDEMENTS</text>
   <text x="40" y="520" fill="#17203a" font-family="sans-serif" font-size="46" font-weight="800">${val('amendements', 'LEGISLATURE')}</text>
   <text x="320" y="465" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">QUESTIONS</text>
