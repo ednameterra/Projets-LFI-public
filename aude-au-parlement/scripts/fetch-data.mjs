@@ -219,5 +219,17 @@ const payload = {
   elus, scrutins: scrutinsOut, stats, activite,
 };
 writeFileSync(join(OUT, 'data.json'), JSON.stringify(payload, null, 1));
-writeFileSync(join(OUT, 'data.js'), 'window.AUDE_DATA = ' + JSON.stringify(payload) + ';\n');
+const { scrutins: scrutinsAll, ...meta } = payload;
+const parts = []; let cur = [], size = 0;
+for (const sc of scrutinsAll) {
+  const piece = JSON.stringify(sc);
+  if (size + piece.length > 55000 && cur.length) { parts.push(cur); cur = []; size = 0; }
+  cur.push(sc); size += piece.length;
+}
+if (cur.length) parts.push(cur);
+parts.forEach((p, i) => {
+  writeFileSync(join(OUT, 'data-part-' + String(i).padStart(2, '0') + '.js'), 'window.AUDE_DATA.scrutins.push(...' + JSON.stringify(p) + ');' + String.fromCharCode(10));
+});
+writeFileSync(join(OUT, 'data.js'), 'window.AUDE_DATA = ' + JSON.stringify({ ...meta, scrutins: [], parts: parts.length }) + ';' + String.fromCharCode(10));
+console.log('   parts: ' + parts.length);
 console.log('OK — data générées (' + scrutinsOut.length + ' scrutins, ' + elus.length + ' élus, activité incluse)');

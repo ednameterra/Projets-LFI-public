@@ -191,7 +191,19 @@ document.querySelectorAll('.filtre').forEach(btn => {
     document.querySelectorAll('.filtre').forEach(b => b.classList.remove('actif'));
     btn.classList.add('actif');
     chambre = btn.dataset.chambre;
-    renderAll();
+    async function boot() {
+  const parts = D.parts || 0;
+  for (let i = 0; i < parts; i++) {
+    await new Promise((res, rej) => {
+      const sc = document.createElement("script");
+      sc.src = "data/data-part-" + String(i).padStart(2, "0") + ".js";
+      sc.onload = res; sc.onerror = rej;
+      document.head.appendChild(sc);
+    });
+  }
+  renderAll();
+}
+boot();
   });
 });
 
