@@ -20,6 +20,6 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add aude-au-parlement/data/data.js aude-au-parlement/data/data.json
+          git add aude-au-parlement/data/
           git diff --cached --quiet || git commit -m "chore: refresh données parlementaires [skip ci]"
           git push
