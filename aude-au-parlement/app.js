@@ -13,8 +13,38 @@ $('#sources').textContent = D.sources.join(' ; ');
 function renderAll() {
   const elus = elusOf();
   renderFiches(elus);
+  renderSujets();
   renderActivite(elus);
   renderTable();
+}
+
+let themeActif = 'Tous';
+function renderSujets() {
+  const tous = D.scrutins.flatMap(s => s.themes || []);
+  const themes = [...new Set(tous)].sort();
+  const chips = ['Tous', ...themes];
+  const ft = document.getElementById('filtres-themes');
+  ft.innerHTML = chips.map(t => '<button class="filtre' + (t === themeActif ? ' actif' : '') + '" data-theme="' + t + '">' + t + '</button>').join('');
+  ft.querySelectorAll('.filtre').forEach(b => b.addEventListener('click', () => { themeActif = b.dataset.theme; renderSujets(); }));
+  const liste = themeActif === 'Tous' ? D.scrutins.filter(s => (s.themes || []).length) : D.scrutins.filter(s => (s.themes || []).includes(themeActif));
+  const elus = elusOf();
+  document.getElementById('sujets-liste').innerHTML = liste.map(s => {
+    const groupes = (s.groupes || []).map(g => {
+      const pos = g.positionMajoritaire;
+      const cls = pos === 'pour' ? 'pour' : pos === 'contre' ? 'contre' : 'abstention';
+      return '<span class="groupe-pos" title="' + g.pour + ' pour / ' + g.contre + ' contre / ' + g.abstentions + ' abst. / ' + g.nonVotants + ' non-votants">' + g.label + ' : <span class="chip ' + cls + '">' + String(pos).toUpperCase() + '</span></span>';
+    }).join(' ');
+    const votesAude = elus.map(e => {
+      const v = s.votes[e.uid];
+      const key = v === 'pour' ? 'pour' : v === 'contre' ? 'contre' : v === 'abstention' ? 'abstention' : 'absent';
+      return '<span class="groupe-pos"><strong>' + e.nom + '</strong> : <span class="chip ' + key + '">' + (v ? key.toUpperCase() : 'ABSENT') + '</span></span>';
+    }).join(' ');
+    const resClass = s.code === 'adopté' ? 'resultat-adopte' : 'resultat-rejete';
+    return '<article class="sujet-carte"><div class="sujet-head"><span class="sujet-date">' + fmtDate(s.date) + '</span><span class="sujet-theme">' + ((s.themes || [])[0] || '') + '</span><span class="' + resClass + '">' + (s.code || '') + '</span></div>' +
+      '<p class="sujet-objet">' + (s.objet || '') + '</p>' +
+      '<div class="sujet-groupes">' + groupes + '</div>' +
+      '<div class="sujet-aude">' + votesAude + '</div></article>';
+  }).join('') || '<p class="note">Aucun scrutin tagué sur ce thème dans la période récente.</p>';
 }
 
 // --- Fiche député (le cœur de la page) ---

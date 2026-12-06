@@ -12,8 +12,8 @@ mkdirSync(OUT, { recursive: true });
 
 const BASE = 'https://parlement.tricoteuses.fr';
 const DEPARTEMENT = 11; // Aude
-const NB_SCRUTINS_AN = 40;
-const NB_SCRUTINS_SN = 20;
+const NB_SCRUTINS_AN = 150;
+const NB_SCRUTINS_SN = 40;
 
 async function get(path, tries = 4) {
   for (let i = 0; i < tries; i++) {
@@ -52,6 +52,18 @@ async function pool(items, worker, concurrency = 8) {
   return results;
 }
 
+const THEMES = {
+  'Agriculture & accords commerciaux': /mercosur|libre.?échange|accord commercial|fili[èe]re agricole|revenus agricoles|pac|élevage|agriculteurs|pesticides|phytosanitaire|traité de commerce/i,
+  'Santé & médicaments': /médicament|remboursement|désert médical|hôpital|pharmaci|prix des soins|déremboursement/i,
+  "Prestations & pouvoir d'achat": /prestation sociale|apl|aides sociales|rsa|allocation|minima sociaux|retraite|pouvoir d'achat|smic/i,
+  'Collectivités & budgets': /collectivit|dotation|fonds de péréquation|fiscalité locale|budget de l'état|dette des collectivités/i,
+  'Écologie & énergie': /climat|environnement|énergie|carburant|zfe|biodiversité|éolien|solaire|nucléaire/i,
+  'Sécurité & immigration': /immigration|asile|sécurité|délinquance|police|gendarmerie|expulsion| clandestin/i,
+  'Travail & emploi': /chômage|chômeurs|licenciement|code du travail|ordonnances/i,
+  'Éducation': /école|lycée|université|enseignant|éducation nationale|carte scolaire/i,
+};
+const tagThemes = (s, dossierTitre) => Object.entries(THEMES).filter(([, re]) => re.test((s.objet || '') + ' ' + (s.titre || '') + ' ' + (dossierTitre || ''))).map(([t]) => t);
+
 const isDep11 = m => [DEPARTEMENT, '11', '011'].includes(m.numDepartement) || m.departement === 'Aude';
 
 console.log('1/6 — mandats actifs, élus de l\'Aude...');
@@ -71,7 +83,7 @@ const gpUids = [...new Set(acteurs.map(a => a.groupeParlementaireUid).filter(Boo
 const groupeByUid = Object.fromEntries((await pool(gpUids, async uid => {
   const j = await get('/organes/json?uid=' + uid);
   const o = (j.data && j.data[0]) || null;
-  return [uid, o ? (o.libelle || o.libelleAbrev || uid) : uid];
+  return [uid, o ? (o.libelleAbrev || o.libelle || uid) : uid];
 }, 8)));
 
 const elus = [...new Map(mandatRows.map(m => {
@@ -94,9 +106,49 @@ const scrutinsSN = (await getAll('/scrutins/json?chambre=SN')).sort((a, b) => b.
 const scrutins = [...scrutinsAN, ...scrutinsSN];
 console.log('   ' + scrutins.length + ' scrutins');
 
+console.log("3b/6 — sujets clés (recherche par mot-clé dans tout l'historique AN)...");
+const SUJETS = {
+  'Agriculture & accords commerciaux': ['mercosur', 'agriculture', 'revenus agricoles', 'libre-échange', 'CETA'],
+  'Santé & médicaments': ['santé', 'remboursement', 'hôpital', 'désert médical', 'médecine'],
+  'Prestations sociales & retraites': ['sécurité sociale', 'retraites', 'prestations', "pouvoir d'achat", 'retraité'],
+  'Travail & chômage': ['chômage', 'smic', 'licenciement', 'code du travail'],
+  'École & éducation': ['école', 'lycée', 'université', 'enseignants', 'éducation nationale'],
+  'Écologie & énergie': ['climat', 'énergie', 'environnement', 'biodiversité', 'carburant'],
+  'Sécurité & immigration': ['délinquance', 'sécurité', 'immigration', 'asile', 'insécurité'],
+  'Collectivités & territoires': ['collectivités', 'dotation', 'DGF', 'outre-mer', 'département'],
+};
+const sujetCleByUid = {};
+const vus = new Set(scrutins.map(s => s.uid));
+for (const [theme, keywords] of Object.entries(SUJETS)) {
+  const trouves = [];
+  for (const kw of keywords) {
+    const j = await get('/scrutins/json?chambre=AN&search=' + encodeURIComponent(kw) + '&perPage=50&page=1');
+    for (const r of (j.data || [])) { if (!vus.has(r.uid) && !sujetCleByUid[r.uid]) { sujetCleByUid[r.uid] = theme; trouves.push(r); vus.add(r.uid); } }
+    if (trouves.length >= 8) break;
+    await new Promise(r => setTimeout(r, 120));
+  }
+  scrutins.push(...trouves.slice(0, 8).sort((a, b) => b.dateScrutin.localeCompare(a.dateScrutin)));
+  console.log('   ' + theme + ': ' + Math.min(trouves.length, 8) + ' scrutins');
+}
+console.log('   total scrutins suivis: ' + scrutins.length);
+
+
 console.log('4/6 — votes individuels + positions des groupes...');
 const audeUids = new Set(elus.map(e => e.uid));
 const scrutinsOut = [];
+// titres des dossiers législatifs (pour taguer les thèmes au-delà de l'objet de l'amendement)
+const dossierUids = [...new Set(scrutins.map(s => s.dossierRefUid).filter(Boolean))];
+const dossierTitre = Object.fromEntries((await pool(dossierUids, async uid => {
+  try { const j = await get('/dossiers/json?uid=' + uid); const o = (j.data && j.data[0]) || null; return [uid, o ? (o.titre || '') : '']; }
+  catch { return [uid, '']; }
+}, 8)));
+// libellés de tous les groupes impliqués (pour afficher les positions de chaque groupe)
+const allGroupeUids = [...new Set((await getAll('/groupesVotants/json')).map(g => g.organeRefUid).filter(Boolean))];
+const groupeLabel = Object.fromEntries((await pool(allGroupeUids, async uid => {
+  const j = await get('/organes/json?uid=' + uid);
+  const o = (j.data && j.data[0]) || null;
+  return [uid, o ? (o.libelleAbrev || o.libelle || uid) : uid];
+}, 8)));
 await pool(scrutins, async s => {
   const [gv, votes] = await Promise.all([
     getAll('/groupesVotants/json?scrutinRefUid=' + s.uid),
@@ -105,7 +157,8 @@ await pool(scrutins, async s => {
   scrutinsOut.push({
     uid: s.uid, chambre: s.chambre, date: s.dateScrutin, numero: s.numero,
     objet: s.objet || s.titre, code: s.code, libelle: s.libelle, demandeur: s.demandeur,
-    groupes: gv.map(g => ({ organeRefUid: g.organeRefUid, positionMajoritaire: g.positionMajoritaire, pour: g.pour, contre: g.contre, abstentions: g.abstentions, nonVotants: g.nonVotants })),
+    themes: (sujetCleByUid[s.uid] ? [sujetCleByUid[s.uid]] : tagThemes(s, dossierTitre[s.dossierRefUid] || '')),
+    groupes: gv.map(g => ({ organeRefUid: g.organeRefUid, label: groupeLabel[g.organeRefUid] || g.organeRefUid, positionMajoritaire: g.positionMajoritaire, pour: g.pour, contre: g.contre, abstentions: g.abstentions, nonVotants: g.nonVotants })),
     votes: Object.fromEntries(votes.filter(v => audeUids.has(v.acteurRefUid)).map(v => [v.acteurRefUid, v.positionVote])),
   });
   await new Promise(r => setTimeout(r, 80));

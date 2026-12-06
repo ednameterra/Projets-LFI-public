@@ -71,3 +71,15 @@ footer { color: var(--gris); font-size: .82rem; padding: 26px 20px 44px; }
 #mentions { margin-top: 16px; background: var(--carte); border: 1.5px solid var(--bord); border-radius: 12px; padding: 12px 16px; }
 #mentions summary { cursor: pointer; font-weight: 700; }
 #mentions p { font-size: .82rem; margin-top: 6px; }
+
+/* sujets clés */
+h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.6rem; margin: 34px 0 6px; }
+#sujets-liste { display: grid; gap: 12px; margin-top: 12px; }
+.sujet-carte { background: var(--carte); border: 1.5px solid var(--bord); border-radius: 14px; padding: 14px 18px; }
+.sujet-head { display: flex; gap: 12px; align-items: center; font-size: .85rem; }
+.sujet-date { color: var(--gris); }
+.sujet-theme { background: var(--papier); border: 1px solid var(--bord); border-radius: 999px; padding: 2px 10px; font-weight: 700; color: var(--bleu, #1d3557); font-size: .75rem; }
+.sujet-objet { margin: 8px 0; font-size: .95rem; }
+.sujet-groupes, .sujet-aude { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: .8rem; color: var(--gris); margin-top: 6px; }
+.sujet-aude { border-top: 1px dashed var(--bord); padding-top: 8px; }
+.groupe-pos { white-space: nowrap; }
