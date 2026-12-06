@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>L'Aude au Parlement — votes des députés de l'Aude (11)</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <h1>L'Aude au Parlement</h1>
+  <p class="sous-titre">Votes et activité réels des élus du département de l'Aude (11) — focus députés (législatives).</p>
+  <p class="disclaimer">Cet outil présente uniquement des <strong>faits publics et vérifiables</strong> (votes nominatifs, métriques officielles, questions publiées). Il ne porte aucun jugement sur les personnes. Sources : API Tricoteuses (données officielles Assemblée nationale &amp; Sénat, licence ODbL-1.0).</p>
+</header>
+
+<main>
+  <section id="constats-wrap">
+    <h2>Constats factuels (générés automatiquement des données)</h2>
+    <ul id="constats" class="constats"></ul>
+  </section>
+
+  <div class="filtres" id="filtres">
+    <button data-chambre="AN" class="filtre actif">Députés (Assemblée)</button>
+    <button data-chambre="SN" class="filtre">Sénateurs</button>
+    <button data-chambre="all" class="filtre">Tous</button>
+  </div>
+
+  <section id="elus">
+    <h2>Les élus suivis</h2>
+    <div id="elus-grid" class="grid"></div>
+  </section>
+
+  <section id="cartes">
+    <h2>Cartes partageables</h2>
+    <p class="note">Télécharge la carte d'un élu et partage-la (groupes de militants, réseaux sociaux). Les chiffres viennent des données officielles.</p>
+    <div id="cartes-grid" class="grid"></div>
+  </section>
+
+  <section id="stats">
+    <h2>Participation &amp; dissidences (scrutins récents)</h2>
+    <p class="note">« Dissidence » = vote (pour/contre) <em>contraire à la position majoritaire de son propre groupe parlementaire</em>. Fait constatable, pas une accusation.</p>
+    <div id="stats-grid" class="grid"></div>
+  </section>
+
+  <section id="activite">
+    <h2>Activité parlementaire (métriques officielles)</h2>
+    <p class="note">« Legislature » = depuis juillet 2024.</p>
+    <div id="activite-grid" class="grid"></div>
+    <h3>Questions écrites récentes</h3>
+    <div id="questions-list"></div>
+  </section>
+
+  <section id="scrutins">
+    <h2>Derniers scrutins publics</h2>
+    <p class="note">Légende :
+      <span class="chip pour">POUR</span> <span class="chip contre">CONTRE</span>
+      <span class="chip abstention">ABSTENTION</span> <span class="chip absent">ABSENT</span>
+      <span class="chip dissidence">DISSIDENCE</span> (vote contraire à la majorité de son groupe)
+    </p>
+    <div class="table-wrap">
+      <table id="table-scrutins">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>Données générées le <span id="date-gen"></span> — <span id="sources"></span>. Rafraîchissement automatique quotidien (GitHub Actions).</p>
+  <details id="mentions">
+    <summary>Mentions légales &amp; éditeur</summary>
+    <div>
+      <p><strong>Éditeur :</strong> projet citoyen édité via le compte GitHub <strong>@ednameterra</strong> — contact : https://github.com/ednameterra. <em>À remplacer par le nom de la personne/association et un contact direct avant la période de campagne officielle (obligation légale d'identification de l'éditeur).</em></p>
+      <p><strong>Hébergeur :</strong> GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA).</p>
+      <p><strong>Sources :</strong> données publiques officielles du Parlement français via l'API Tricoteuses (licence ODbL-1.0). Chaque chiffre est vérifiable à la source.</p>
+      <p><strong>Règles respectées :</strong> contenu strictement factuel (pas de qualification des personnes) ; aucune publicité payante ; aucun traitement de données personnelles (RGPD) ; respect du silence électoral (aucune mise à jour publiée entre la veille du scrutin 00h00 et la fermeture des bureaux de vote).</p>
+    </div>
+  </details>
+</footer>
+
+<script src="data/data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
