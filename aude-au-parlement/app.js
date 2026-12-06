@@ -14,19 +14,57 @@ function renderAll() {
   const elus = elusOf();
   renderFiches(elus);
   renderSujets();
+  renderAffinites();
   renderActivite(elus);
   renderTable();
 }
 
-let themeActif = 'Tous';
+
+// --- importance d'un scrutin (calcul front) ---
+function importance(s) {
+  const txt = (s.objet || '') + ' ' + (s.titre || '');
+  let score = 0;
+  if (/l'ensemble (du|de la) (projet|proposition) de loi/i.test(txt)) score += 100;
+  if (/motion de (rejet|renvoi)/i.test(txt)) score += 60;
+  let pour = 0, contre = 0;
+  for (const g of (s.groupes || [])) { pour += g.pour || 0; contre += g.contre || 0; }
+  const votants = pour + contre;
+  if (votants > 100) score += Math.round(50 * (1 - Math.abs(pour - contre) / votants));
+  if ((s.themes || []).length) score += 30;
+  return score;
+}
+function affinite(e) {
+  const n = {}, match = {};
+  for (const s of D.scrutins) {
+    const v = s.votes[e.uid];
+    if (v !== 'pour' && v !== 'contre') continue;
+    for (const g of (s.groupes || [])) {
+      const pos = g.positionMajoritaire;
+      if (pos !== 'pour' && pos !== 'contre') continue;
+      const L = g.label || g.organeRefUid;
+      n[L] = (n[L] || 0) + 1;
+      if (pos === v) match[L] = (match[L] || 0) + 1;
+    }
+  }
+  return Object.entries(n)
+    .map(([label, c]) => ({ label, pct: Math.round(100 * (match[label] || 0) / c), n: c }))
+    .filter(x => x.n >= 5)
+    .sort((x, y) => y.pct - x.pct || y.n - x.n)
+    .slice(0, 6);
+}
+
+let themeActif = 'Marquants';
 function renderSujets() {
   const tous = D.scrutins.flatMap(s => s.themes || []);
   const themes = [...new Set(tous)].sort();
-  const chips = ['Tous', ...themes];
+  const chips = ['Marquants', 'Tous', ...themes];
   const ft = document.getElementById('filtres-themes');
   ft.innerHTML = chips.map(t => '<button class="filtre' + (t === themeActif ? ' actif' : '') + '" data-theme="' + t + '">' + t + '</button>').join('');
   ft.querySelectorAll('.filtre').forEach(b => b.addEventListener('click', () => { themeActif = b.dataset.theme; renderSujets(); }));
-  const liste = themeActif === 'Tous' ? D.scrutins.filter(s => (s.themes || []).length) : D.scrutins.filter(s => (s.themes || []).includes(themeActif));
+  let liste;
+  if (themeActif === 'Marquants') liste = [...D.scrutins].sort((x, y) => importance(y) - importance(x)).slice(0, 12);
+  else if (themeActif === 'Tous') liste = D.scrutins.filter(s => (s.themes || []).length);
+  else liste = D.scrutins.filter(s => (s.themes || []).includes(themeActif));
   const elus = elusOf();
   document.getElementById('sujets-liste').innerHTML = liste.map(s => {
     const groupes = (s.groupes || []).map(g => {
@@ -120,6 +158,7 @@ function renderFiches(elus) {
         <div><b>${val('questions-ecrites', 'LEGISLATURE')}</b><span>questions</span></div>
         <div><b>${s.dissidences || 0}</b><span>dissidences</span></div>
       </div>
+      <p class="affinite-ligne">Vote le plus souvent avec : <strong>${affinite(e).slice(0, 2).map(x => x.label + " (" + x.pct + " %)").join(", ")}</strong></p>
       <div class="carte-preview">${carteSVG(e)}</div>
       <div class="btns">
         <button class="btn" data-action="dl">Carte PNG</button>
@@ -137,6 +176,16 @@ function renderFiches(elus) {
       });
     });
   });
+}
+
+
+function renderAffinites() {
+  const elus = elusOf();
+  document.getElementById('affinites-grid').innerHTML = elus.map(e => {
+    const aff = affinite(e);
+    const bars = aff.map(x => '<div class="aff-row"><span class="aff-label">' + x.label + '</span><span class="aff-bar"><span style="width:' + x.pct + '%"></span></span><span class="aff-pct">' + x.pct + ' %</span></div>').join('');
+    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3><div class="aff-liste">' + (bars || '<p class="note">Pas assez de votes pour calculer.</p>') + '</div></div>';
+  }).join('');
 }
 
 // --- Activité détaillée ---

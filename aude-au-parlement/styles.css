@@ -83,3 +83,10 @@ h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.6re
 .sujet-groupes, .sujet-aude { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: .8rem; color: var(--gris); margin-top: 6px; }
 .sujet-aude { border-top: 1px dashed var(--bord); padding-top: 8px; }
 .groupe-pos { white-space: nowrap; }
+
+.affinite-ligne { font-size: .8rem; color: var(--gris); margin: 10px 0 0; }
+.aff-liste { display: grid; gap: 6px; margin-top: 10px; }
+.aff-row { display: grid; grid-template-columns: 130px 1fr 48px; gap: 8px; align-items: center; font-size: .8rem; }
+.aff-bar { background: var(--papier); border-radius: 999px; height: 10px; overflow: hidden; }
+.aff-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
+.aff-pct { font-weight: 700; text-align: right; }
