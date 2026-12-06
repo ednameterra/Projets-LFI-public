@@ -20,6 +20,27 @@ function renderAll() {
 }
 
 
+
+// --- Vulgarisation (à partir des textes officiels uniquement) ---
+const GLOSSAIRE = {
+  'Agriculture & accords commerciaux': "Accords de libre-échange (Mercosur, CETA…) : abaissent les droits de douane entre l'UE et ces pays, avec des règles sur l'agriculture, l'environnement et le travail.",
+  'Santé & médicaments': "Textes sur le remboursement des soins, le prix des médicaments, les déserts médicaux et l'hôpital public.",
+  'Prestations sociales & retraites': "Textes sur les retraites, les aides au logement (APL), le RSA et les prestations sociales en général.",
+  'Travail & chômage': "Textes sur le chômage, le SMIC, les licenciements et le code du travail.",
+  'École & éducation': "Textes sur l'école, le lycée, l'université et les enseignants.",
+  'Écologie & énergie': "Textes sur le climat, l'énergie (carburants, nucléaire, renouvelables) et la biodiversité.",
+  'Sécurité & immigration': "Textes sur la police, la délinquance, l'immigration et le droit d'asile.",
+  'Collectivités & territoires': "Textes sur les budgets des communes, départements et régions (dotations de l'État, dette, fiscalité locale).",
+};
+function enClair(s) {
+  const txt = (s.objet || '') + ' ' + (s.titre || '');
+  const m = txt.match(/visant à ([^,.]{10,220})/i);
+  let base = m ? 'Ce texte vise à ' + m[1].trim() + '.' : (s.objet || '').slice(0, 200);
+  const d = window.DOSSIERS && window.DOSSIERS[s.uid];
+  if (d && d.dossier) base += ' — Dossier : « ' + d.dossier + ' »';
+  return base;
+}
+
 // --- importance d'un scrutin (calcul front) ---
 function importance(s) {
   const txt = (s.objet || '') + ' ' + (s.titre || '');
@@ -80,6 +101,8 @@ function renderSujets() {
     const resClass = s.code === 'adopté' ? 'resultat-adopte' : 'resultat-rejete';
     return '<article class="sujet-carte"><div class="sujet-head"><span class="sujet-date">' + fmtDate(s.date) + '</span><span class="sujet-theme">' + ((s.themes || [])[0] || '') + '</span><span class="' + resClass + '">' + (s.code || '') + '</span></div>' +
       '<p class="sujet-objet">' + (s.objet || '') + '</p>' +
+      '<p class="sujet-clair"><strong>En clair :</strong> ' + enClair(s) + '</p>' +
+      (((s.themes || [])[0] && GLOSSAIRE[(s.themes || [])[0]]) ? '<p class="sujet-glossaire">' + GLOSSAIRE[(s.themes || [])[0]] + '</p>' : '') +
       '<div class="sujet-groupes">' + groupes + '</div>' +
       '<div class="sujet-aude">' + votesAude + '</div></article>';
   }).join('') || '<p class="note">Aucun scrutin tagué sur ce thème dans la période récente.</p>';

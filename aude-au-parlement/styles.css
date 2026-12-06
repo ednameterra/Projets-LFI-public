@@ -90,3 +90,6 @@ h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.6re
 .aff-bar { background: var(--papier); border-radius: 999px; height: 10px; overflow: hidden; }
 .aff-bar span { display: block; height: 100%; background: var(--accent); border-radius: 999px; }
 .aff-pct { font-weight: 700; text-align: right; }
+
+.sujet-clair { font-size: .88rem; background: #eef3ff; border-left: 4px solid var(--accent); padding: 8px 12px; border-radius: 0 8px 8px 0; margin: 8px 0; }
+.sujet-glossaire { font-size: .8rem; color: var(--gris); font-style: italic; margin: 6px 0; }
