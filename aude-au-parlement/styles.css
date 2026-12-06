@@ -15,15 +15,15 @@ h1 { margin: 0 0 8px; font-size: 2.4rem; line-height: 1.1; font-family: 'Fraunce
 
 /* filtres */
 .filtres { display: flex; gap: 8px; margin: 18px 0 22px; }
-.filtre { background: var(--carte); color: var(--gris); border: 1.5px solid var(--bord); border-radius: 999px; padding: 7px 18px; cursor: pointer; font-size: .9rem; font-weight: 600; }
+.filtre { font-family: 'Fraunces', Georgia, serif; background: var(--carte); color: var(--gris); border: 1.5px solid var(--bord); border-radius: 999px; padding: 7px 18px; cursor: pointer; font-size: .9rem; font-weight: 600; }
 .filtre.actif { background: var(--encre); color: #fff; border-color: var(--encre); }
 
 /* fiches députés (le cœur de la page) */
 .fiches { display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
 .fiche { background: var(--carte); border: 1.5px solid var(--bord); border-radius: 16px; padding: 20px; box-shadow: 0 2px 10px rgba(23,32,58,.06); display: flex; flex-direction: column; }
-.fiche-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.fiche-head { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; }
 .fiche h3 { margin: 0; font-size: 1.45rem; font-family: 'Fraunces', Georgia, serif; font-weight: 800; }
-.groupe { color: var(--accent); font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; }
+.groupe { color: var(--accent); font-weight: 700; font-size: .72rem; text-transform: uppercase; letter-spacing: .06em; line-height: 1.3; }
 .circo { color: var(--gris); font-size: .85rem; margin: 2px 0 0; }
 .big-stat { margin: 16px 0 6px; }
 .big-stat .num { font-family: 'Fraunces', Georgia, serif; font-weight: 900; font-size: 3.6rem; font-weight: 800; line-height: 1; color: var(--encre); }
@@ -32,7 +32,7 @@ h1 { margin: 0 0 8px; font-size: 2.4rem; line-height: 1.1; font-family: 'Fraunce
 .mini-stats b { font-size: 1.25rem; display: block; }
 .mini-stats span { color: var(--gris); font-size: .75rem; text-transform: uppercase; letter-spacing: .04em; }
 .btns { margin-top: auto; display: flex; gap: 8px; flex-wrap: wrap; }
-.btn { background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 9px 16px; cursor: pointer; font-size: .85rem; font-weight: 700; }
+.btn { font-family: 'Fraunces', Georgia, serif; font-size: .95rem; background: var(--accent); color: #fff; border: none; border-radius: 999px; padding: 9px 16px; cursor: pointer; font-size: .85rem; font-weight: 700; }
 .btn.secondaire { background: var(--carte); color: var(--encre); border: 1.5px solid var(--encre); }
 .btn:hover { filter: brightness(1.08); }
 .carte-preview { margin-top: 14px; border-radius: 12px; overflow: hidden; border: 1.5px solid var(--bord); }
