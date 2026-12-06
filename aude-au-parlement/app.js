@@ -4,7 +4,7 @@ if (!D) { document.body.innerHTML = '<p style="padding:40px">Données introuvabl
 
 const $ = sel => document.querySelector(sel);
 const fmtDate = iso => new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
-let chambre = 'AN'; // focus députés par défaut (législatives)
+let chambre = 'AN';
 const elusOf = () => chambre === 'all' ? D.elus : D.elus.filter(e => e.chambre === chambre);
 
 $('#date-gen').textContent = fmtDate(D.generatedAt);
@@ -12,61 +12,37 @@ $('#sources').textContent = D.sources.join(' ; ');
 
 function renderAll() {
   const elus = elusOf();
-  renderConstats(elus);
-  renderElus(elus);
-  renderCartes(elus);
-  renderStats(elus);
+  renderFiches(elus);
   renderActivite(elus);
   renderTable();
 }
 
-function renderConstats(elus) {
-  const items = [];
-  for (const e of elus) {
-    const s = D.stats[e.uid] || {};
-    const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-    items.push('<li><strong>' + e.prenom + ' ' + e.nom + '</strong> (' + e.groupe + ') : a voté à <strong>' + taux + ' %</strong> des ' + s.scrutins + ' derniers scrutins (' + s.absents + ' absences).</li>');
-    if (s.dissidences > 0) items.push('<li><strong>' + e.nom + '</strong> : ' + s.dissidences + ' vote(s) contraire(s) à la position majoritaire de son propre groupe.</li>');
-  }
-  document.getElementById('constats').innerHTML = items.join('');
-}
-
-function renderElus(elus) {
-  $('#elus-grid').innerHTML = elus.map(e => `
-    <div class="carte">
-      <h3>${e.prenom} ${e.nom}</h3>
-      <div class="groupe">${e.groupe}</div>
-      <div class="detail">${e.chambre === 'AN' ? `Député·e — ${e.circo}ᵉ circonscription de l'Aude` : 'Sénateur·rice de l\'Aude'}</div>
-    </div>`).join('');
-}
-
+// --- Fiche député (le cœur de la page) ---
 function carteSVG(e) {
   const s = D.stats[e.uid] || {};
   const a = (D.activite && D.activite[e.uid]) || { metriques: [] };
   const val = (m, p) => { const x = a.metriques.find(y => y.mesure === m && y.periode === p); return x ? x.valeur : '—'; };
   const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-  const titre = e.chambre === 'AN' ? `Député·e de l'Aude — ${e.circo}ᵉ circonscription` : "Sénateur·rice de l'Aude";
+  const titre = e.chambre === 'AN' ? `${e.circo}ᵉ circonscription de l'Aude` : "Sénat — Aude";
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
-  <rect width="600" height="750" rx="24" fill="#0f1420"/>
-  <rect x="0" y="0" width="600" height="10" rx="5" fill="#4f7cff"/>
-  <text x="40" y="70" fill="#9aa7bd" font-family="sans-serif" font-size="20">L'AUDE AU PARLEMENT</text>
-  <text x="40" y="130" fill="#e8ecf4" font-family="sans-serif" font-size="40" font-weight="bold">${esc(e.prenom)} ${esc(e.nom)}</text>
-  <text x="40" y="165" fill="#4f7cff" font-family="sans-serif" font-size="24" font-weight="600">${esc(e.groupe)}</text>
-  <text x="40" y="195" fill="#9aa7bd" font-family="sans-serif" font-size="18">${esc(titre)}</text>
-  <line x1="40" y1="230" x2="560" y2="230" stroke="#2a3550"/>
-  <text x="40" y="285" fill="#9aa7bd" font-family="sans-serif" font-size="20">VOTÉ À</text>
-  <text x="40" y="345" fill="#e8ecf4" font-family="sans-serif" font-size="64" font-weight="bold">${taux} %</text>
-  <text x="40" y="375" fill="#9aa7bd" font-family="sans-serif" font-size="16">des ${s.scrutins || 0} derniers scrutins (${s.absents || 0} absences)</text>
-  <text x="40" y="435" fill="#9aa7bd" font-family="sans-serif" font-size="20">AMENDEMENTS DÉPOSÉS</text>
-  <text x="40" y="480" fill="#e8ecf4" font-family="sans-serif" font-size="40" font-weight="bold">${val('amendements', 'LEGISLATURE')}</text>
-  <text x="320" y="435" fill="#9aa7bd" font-family="sans-serif" font-size="20">QUESTIONS ÉCRITES</text>
-  <text x="320" y="480" fill="#e8ecf4" font-family="sans-serif" font-size="40" font-weight="bold">${val('questions-ecrites', 'LEGISLATURE')}</text>
-  <text x="40" y="535" fill="#9aa7bd" font-family="sans-serif" font-size="20">DISSIDENCES CONSTATÉES</text>
-  <text x="40" y="575" fill="#e6b93f" font-family="sans-serif" font-size="40" font-weight="bold">${s.dissidences || 0}</text>
-  <text x="40" y="615" fill="#9aa7bd" font-family="sans-serif" font-size="15">Faits publics et vérifiables — sources : Assemblée nationale / Sénat (ODbL)</text>
-  <text x="40" y="640" fill="#9aa7bd" font-family="sans-serif" font-size="15">Données du ${fmtDate(D.generatedAt)}</text>
-  <text x="40" y="700" fill="#4f7cff" font-family="sans-serif" font-size="18" font-weight="bold">ednameterra.github.io/aude-au-parlement</text>
+  <rect width="600" height="750" rx="24" fill="#ffffff"/>
+  <rect x="0" y="0" width="600" height="14" rx="7" fill="#c8102e"/>
+  <text x="40" y="72" fill="#c8102e" font-family="sans-serif" font-size="19" font-weight="bold" letter-spacing="2">L'AUDE AU PARLEMENT</text>
+  <text x="40" y="135" fill="#17203a" font-family="sans-serif" font-size="42" font-weight="800">${esc(e.prenom)} ${esc(e.nom)}</text>
+  <text x="40" y="170" fill="#c8102e" font-family="sans-serif" font-size="23" font-weight="700">${esc(e.groupe)}</text>
+  <text x="40" y="200" fill="#5c6678" font-family="sans-serif" font-size="18">${esc(titre)}</text>
+  <line x1="40" y1="235" x2="560" y2="235" stroke="#e6e1d5" stroke-width="2"/>
+  <text x="40" y="290" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">PRÉSENCE AUX VOTES RÉCENTS</text>
+  <text x="40" y="365" fill="#17203a" font-family="sans-serif" font-size="88" font-weight="800">${taux}<tspan font-size="44"> %</tspan></text>
+  <text x="40" y="395" fill="#5c6678" font-family="sans-serif" font-size="16">sur ${s.scrutins || 0} scrutins (${s.absents || 0} absences)</text>
+  <text x="40" y="465" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">AMENDEMENTS</text>
+  <text x="40" y="520" fill="#17203a" font-family="sans-serif" font-size="46" font-weight="800">${val('amendements', 'LEGISLATURE')}</text>
+  <text x="320" y="465" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">QUESTIONS</text>
+  <text x="320" y="520" fill="#17203a" font-family="sans-serif" font-size="46" font-weight="800">${val('questions-ecrites', 'LEGISLATURE')}</text>
+  <text x="40" y="585" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">DISSIDENCES</text>
+  <text x="40" y="640" fill="#e6a817" font-family="sans-serif" font-size="46" font-weight="800">${s.dissidences || 0}</text>
+  <text x="40" y="685" fill="#5c6678" font-family="sans-serif" font-size="14">Faits publics vérifiables — Assemblée nationale / Sénat (ODbL) · ${fmtDate(D.generatedAt)}</text>
 </svg>`;
 }
 
@@ -78,15 +54,14 @@ function telechargerCarte(e, btn) {
   img.onload = () => {
     const canvas = document.createElement('canvas');
     canvas.width = 1200; canvas.height = 1500;
-    const ctx = canvas.getContext('2d');
-    ctx.drawImage(img, 0, 0, 1200, 1500);
+    canvas.getContext('2d').drawImage(img, 0, 0, 1200, 1500);
     const a = document.createElement('a');
     a.download = 'carte-' + e.nom.toLowerCase().replace(/[^a-z]+/g, '-') + '.png';
     a.href = canvas.toDataURL('image/png');
     a.click();
     URL.revokeObjectURL(url);
     btn.textContent = 'Carte téléchargée ✓';
-    setTimeout(() => { btn.textContent = 'Télécharger la carte (PNG)'; }, 2000);
+    setTimeout(() => { btn.textContent = 'Carte PNG'; }, 2000);
   };
   img.src = url;
 }
@@ -94,41 +69,47 @@ function telechargerCarte(e, btn) {
 function textePartage(e) {
   const s = D.stats[e.uid] || {};
   const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-  return 'Votes réels de ' + e.prenom + ' ' + e.nom + ', député·e de l\'Aude (' + e.groupe + ') : ' + taux + ' % de participation aux derniers scrutins, ' + (s.dissidences || 0) + ' dissidence(s) constatée(s). Faits publics, sources officielles : ' + location.href;
+  return `${e.prenom} ${e.nom}, député·e de l'Aude (${e.groupe}) : ${taux} % de présence aux votes récents. Chiffres officiels, vérifiables : ${location.href}`;
 }
 
-function renderCartes(elus) {
-  const grid = $('#cartes-grid');
-  grid.innerHTML = elus.map(e => `
-    <div class="carte">
-      <h3>${e.prenom} ${e.nom}</h3>
-      <div class="groupe">${e.groupe}</div>
+function renderFiches(elus) {
+  const grid = $('#fiches');
+  grid.innerHTML = elus.map(e => {
+    const s = D.stats[e.uid] || {};
+    const a = (D.activite && D.activite[e.uid]) || { metriques: [] };
+    const val = (m, p) => { const x = a.metriques.find(y => y.mesure === m && y.periode === p); return x ? x.valeur : '—'; };
+    const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
+    const titre = e.chambre === 'AN' ? `${e.circo}ᵉ circonscription` : 'Sénateur·rice';
+    return `
+    <article class="fiche" data-uid="${e.uid}">
+      <div class="fiche-head"><h3>${e.prenom} ${e.nom}</h3><span class="groupe">${e.groupe}</span></div>
+      <p class="circo">${titre} de l'Aude</p>
+      <div class="big-stat"><span class="num">${taux} %</span><span class="lbl">de présence aux ${s.scrutins || 0} derniers votes (${s.absents || 0} absences)</span></div>
+      <div class="mini-stats">
+        <div><b>${val('amendements', 'LEGISLATURE')}</b><span>amendements</span></div>
+        <div><b>${val('questions-ecrites', 'LEGISLATURE')}</b><span>questions</span></div>
+        <div><b>${s.dissidences || 0}</b><span>dissidences</span></div>
+      </div>
       <div class="carte-preview">${carteSVG(e)}</div>
       <div class="btns">
-        <button class="btn" data-action="dl">Télécharger la carte (PNG)</button>
-        <button class="btn" data-action="copy">Copier le texte de partage</button>
+        <button class="btn" data-action="dl">Carte PNG</button>
+        <button class="btn secondaire" data-action="copy">Copier le texte</button>
       </div>
-    </div>`).join('');
-  grid.querySelectorAll('.carte').forEach((card, i) => {
-    const e = elus[i];
+    </article>`;
+  }).join('');
+  grid.querySelectorAll('.fiche').forEach(card => {
+    const e = elus.find(x => x.uid === card.dataset.uid);
     card.querySelector('[data-action="dl"]').addEventListener('click', ev => telechargerCarte(e, ev.target));
     card.querySelector('[data-action="copy"]').addEventListener('click', ev => {
       navigator.clipboard.writeText(textePartage(e)).then(() => {
-        ev.target.textContent = 'Texte copié ✓';
-        setTimeout(() => { ev.target.textContent = 'Copier le texte de partage'; }, 2000);
+        ev.target.textContent = 'Copié ✓';
+        setTimeout(() => { ev.target.textContent = 'Copier le texte'; }, 2000);
       });
     });
   });
 }
 
-function renderStats(elus) {
-  $('#stats-grid').innerHTML = elus.map(e => {
-    const s = D.stats[e.uid] || { scrutins: 0, participes: 0, absents: 0, dissidences: 0 };
-    const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3><div class="groupe">' + e.groupe + '</div><div class="detail">Participation : <span class="stat-num">' + taux + ' %</span> (' + s.participes + '/' + s.scrutins + ' votés, ' + s.absents + ' absent·e·s)<br>Dissidences : <span class="stat-num">' + s.dissidences + '</span></div></div>';
-  }).join('');
-}
-
+// --- Activité détaillée ---
 const MESURES = [
   ['presence-commission', 'Présence en commission', 'LEGISLATURE'],
   ['questions-ecrites', 'Questions écrites', 'LEGISLATURE'],
@@ -143,17 +124,16 @@ function renderActivite(elus) {
     const a = (D.activite && D.activite[e.uid]) || { metriques: [], questions: { total: 0, recentes: [] } };
     const val = (m, p) => { const x = a.metriques.find(y => y.mesure === m && y.periode === p); return x ? x.valeur : '—'; };
     const rows = MESURES.map(([m, label, p]) => '<div class="ligne-stat"><span>' + label + '</span><span class="stat-num">' + val(m, p) + '</span></div>').join('');
-    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3><div class="groupe">' + e.groupe + '</div><div class="stats-lignes">' + rows + '</div></div>';
-  }).join('');
-  $('#questions-list').innerHTML = elus.map(e => {
-    const a = (D.activite && D.activite[e.uid]) || { questions: { total: 0, recentes: [] } };
-    if (!a.questions.recentes.length) return '';
-    return '<div class="carte" style="grid-column:1/-1"><h3>' + e.prenom + ' ' + e.nom + ' — ' + a.questions.total + ' questions écrites au total</h3>' +
-      a.questions.recentes.map(q => '<div class="question"><div class="q-head"><strong>QE n°' + q.numero + '</strong> · ' + fmtDate(q.dateDepot) + ' · rubrique : ' + (q.rubrique || '?') + (q.ministere ? ' · ' + q.ministere : '') + ' · <em>' + (q.statut || '') + '</em></div><div class="q-texte">' + q.texte + '…</div></div>').join('') +
+    const qs = (a.questions.recentes || []).map(q =>
+      '<div class="question"><div class="q-head"><strong>QE n°' + q.numero + '</strong> · ' + fmtDate(q.dateDepot) + ' · ' + (q.rubrique || '?') + (q.ministere ? ' · ' + q.ministere : '') + ' · <em>' + (q.statut || '') + '</em></div><div class="q-texte">' + q.texte + '…</div></div>').join('');
+    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3><div class="stats-lignes">' + rows + '</div>' +
+      (qs ? '<details style="margin-top:10px"><summary>Questions récentes (' + a.questions.total + ' au total)</summary>' + qs + '</details>' : '') +
       '</div>';
   }).join('');
+  $('#questions-list').innerHTML = '';
 }
 
+// --- Table des scrutins ---
 const libelles = { pour: 'POUR', contre: 'CONTRE', abstention: 'ABSTENTION' };
 function renderTable() {
   const elus = elusOf();
@@ -161,7 +141,7 @@ function renderTable() {
   const dissUids = new Set();
   for (const e of D.elus) for (const u of (D.stats[e.uid] ? D.stats[e.uid].dissidencesUids || [] : [])) dissUids.add(e.uid + '|' + u);
   table.querySelector('thead').innerHTML = '<tr><th>Date</th><th>Scrutin</th><th>Résultat</th>' +
-    elus.map(e => '<th>' + e.nom + '<br><span style="font-weight:400;color:var(--attenue)">' + (e.chambre === 'AN' ? 'AN' : 'Sénat') + ' · ' + e.groupe + '</span></th>').join('') + '</tr>';
+    elus.map(e => '<th>' + e.nom + '<br><span style="font-weight:400;color:var(--gris)">' + (e.chambre === 'AN' ? 'AN' : 'Sénat') + '</span></th>').join('') + '</tr>';
   const liste = chambre === 'all' ? D.scrutins : D.scrutins.filter(s => s.chambre === chambre);
   table.querySelector('tbody').innerHTML = liste.map(s => {
     const resClass = s.code === 'adopté' ? 'resultat-adopte' : 'resultat-rejete';
