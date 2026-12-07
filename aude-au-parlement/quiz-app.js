@@ -57,14 +57,27 @@ function show(id) {
   for (const s of ['quiz-accueil', 'quiz-en-cours', 'quiz-fin']) $('#' + s).hidden = (s !== id);
 }
 
+function serieAvecBloc(s) {
+  let n = 0;
+  for (const q of s.questions) {
+    const scr = scrutinByUid(q.scrutin), e = eluByUid(q.elu);
+    const v = voteOf(scr, q.elu), b = positionBloc(scr);
+    if ((v === 'pour' || v === 'contre') && b && v === b) n++;
+  }
+  return n;
+}
+
 function renderAccueil() {
   const el = $('#quiz-accueil');
   el.innerHTML = '<h2>Choisissez une série</h2>' +
     '<p class="note">' + Q.series.length + ' séries · ' + Q.series.reduce((n, s) => n + s.questions.length, 0) + ' questions au total. Chaque question = un vote réel de vos élus de l’Aude.</p>' +
-    '<div class="series-grid">' + Q.series.map((s, i) =>
-      '<div class="serie-carte"><h3>' + s.titre + '</h3><p class="note">' + s.accroche + '</p>' +
+    '<div class="series-grid">' + Q.series.map((s, i) => {
+      const ab = serieAvecBloc(s);
+      return '<div class="serie-carte"><h3>' + s.titre + '</h3><p class="note">' + s.accroche + '</p>' +
       '<p class="note">' + s.questions.length + ' question' + (s.questions.length > 1 ? 's' : '') + (state.seriesFaites.has(s.id) ? ' · ✓ faite' : '') + '</p>' +
-      '<button class="btn" data-serie="' + i + '">Commencer</button></div>').join('') + '</div>' +
+      (ab ? '<p class="note serie-alerte">★ ' + ab + ' vote' + (ab > 1 ? 's' : '') + ' sur ' + s.questions.length + ' identique' + (ab > 1 ? 's' : '') + ' à la majorité présidentielle</p>' : '') +
+      '<button class="btn" data-serie="' + i + '">Commencer</button></div>';
+    }).join('') + '</div>' +
     '<p style="margin-top:18px"><button class="btn secondaire" id="btn-tout">Tout enchaîner (' + Q.series.reduce((n, s) => n + s.questions.length, 0) + ' questions)</button></p>';
   el.querySelectorAll('[data-serie]').forEach(b => b.addEventListener('click', () => startSerie(+b.dataset.serie, false)));
   $('#btn-tout').addEventListener('click', () => startSerie(0, true));
@@ -141,6 +154,7 @@ function repondre(choix) {
     '<p class="sujet-clair"><strong>En clair :</strong> ' + enClair(s) + '</p>' +
     '<p class="note">Résultat du scrutin&nbsp;: <strong class="' + resClass + '">' + (s.code || '—') + '</strong> · le ' + fmtDate(s.date) + ' (' + (s.chambre === 'AN' ? 'Assemblée nationale' : 'Sénat') + ')</p>' +
     '<div class="reperes">' +
+    (avecBloc ? '<p class="rep-vedette">★ Sur ce scrutin, ' + e.nom + ' a voté exactement comme la majorité présidentielle.</p>' : '') +
     '<p class="rep-titre">Ce vote, mis en regard&nbsp;:</p>' +
     (bPos ? '<p class="rep-ligne">La <strong>majorité présidentielle</strong> (' + blocNom(s.chambre) + ') votait majoritairement <span class="chip ' + bPos + '">' + VOTE_LABEL[bPos] + '</span> → ' +
       (avecBloc ? '<strong class="rep-oui">' + e.nom + ' a voté AVEC la majorité présidentielle</strong>' : e.nom + ' n’a pas voté avec la majorité présidentielle') + '</p>' : '') +

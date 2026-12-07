@@ -85,6 +85,31 @@ const SERIES = [
 // --- validation : chaque question doit référencer un scrutin et un élu existants ---
 const scrutinsByUid = new Map(D.scrutins.map(s => [s.uid, s]));
 const elusByUid = new Map(D.elus.map(e => [e.uid, e]));
+const BLOC_AN = ['EPR', 'DEM', 'HOR', 'LIOT'], BLOC_SN = ['LREMP', 'RDSEP', 'UCI'];
+function positionBloc(s) {
+  let p = 0, c = 0;
+  const bloc = s.chambre === 'AN' ? BLOC_AN : BLOC_SN;
+  for (const g of (s.groupes || [])) if (bloc.includes(g.label)) { p += g.pour || 0; c += g.contre || 0; }
+  return p > c ? 'pour' : c > p ? 'contre' : null;
+}
+function positionGroupe(s, e) {
+  const g = (s.groupes || []).find(x => x.label === e.groupe) || (s.groupes || []).find(x => x.label && e.groupe.includes(x.label));
+  return g ? g.positionMajoritaire : null;
+}
+// impact = force de l'incohérence pointée : vote identique à la majorité présidentielle,
+// dissidence vs son propre groupe, ou absence sur un scrutin adopté.
+function impact(q) {
+  const s = scrutinsByUid.get(q.scrutin), e = elusByUid.get(q.elu);
+  if (!s || !e) return -1;
+  const v = (s.votes && s.votes[q.elu]) || 'absent';
+  let score = 0;
+  const bPos = positionBloc(s);
+  if ((v === 'pour' || v === 'contre') && bPos && v === bPos) score += 3;      // vote AVEC la majorité présidentielle
+  const gPos = positionGroupe(s, e);
+  if ((v === 'pour' || v === 'contre') && gPos && v !== gPos) score += 2;      // dissidence vs propre groupe
+  if (v === 'absent' || v === 'abstention') score += 1;                        // absent/abstention
+  return score;
+}
 let warnings = 0;
 for (const serie of SERIES) {
   for (const q of serie.questions) {
@@ -94,13 +119,15 @@ for (const serie of SERIES) {
     if (!e) { console.error('Élu introuvable:', q.elu); warnings++; continue; }
     if (!(s.votes && s.votes[q.elu])) console.warn('  note: pas de vote enregistré pour', e.nom, 'sur', q.scrutin, '(réponse = ABSENT)');
   }
+  // les questions les plus révélatrices d'abord (tri stable : égalité = ordre d'origine)
+  serie.questions.sort((a, b) => impact(b) - impact(a));
 }
 
 const out = {
   generatedAt: D.generatedAt,
   series: SERIES.map(serie => ({
     id: serie.id, titre: serie.titre, accroche: serie.accroche,
-    questions: serie.questions.map(q => ({ scrutin: q.scrutin, elu: q.elu, situation: q.situation })),
+    questions: serie.questions.map(q => ({ scrutin: q.scrutin, elu: q.elu, situation: q.situation, impact: impact(q) })),
   })),
 };
 
@@ -108,3 +135,4 @@ mkdirSync(join(root, 'data'), { recursive: true });
 writeFileSync(join(root, 'data', 'quiz-data.js'), 'window.QUIZ = ' + JSON.stringify(out) + ';\n');
 const total = SERIES.reduce((n, s) => n + s.questions.length, 0);
 console.log(`quiz-data.js écrit : ${SERIES.length} séries, ${total} questions, ${warnings} avertissements`);
+for (const s of out.series) console.log('  ' + s.id + ' : ' + s.questions.map(q => q.impact).join(','));

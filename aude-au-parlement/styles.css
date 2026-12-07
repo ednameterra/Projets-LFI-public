@@ -140,6 +140,8 @@ a { color: var(--accent); }
 /* repères d'incohérence dans la révélation du quizz */
 .reperes { background: var(--papier); border-left: 4px solid var(--encre); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0; }
 .rep-titre { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--gris); margin: 0 0 6px; }
+.rep-vedette { font-weight: 800; color: var(--accent); background: #fbe3e6; border-radius: 8px; padding: 8px 12px; margin: 0 0 8px; font-size: .95rem; }
+.serie-alerte { color: var(--accent); font-weight: 700; }
 .rep-ligne { font-size: .88rem; margin: 6px 0; }
 .rep-oui { color: var(--accent); }
 
