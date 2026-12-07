@@ -19,6 +19,8 @@ const GLOSSAIRE = {
   'École & éducation': "L'école et l'université : effectifs dans les classes, recrutement des enseignants, contenu des programmes.",
   'Écologie & énergie': "Le prix de l'essence et de l'électricité, la transition énergétique (nucléaire, solaire, éolien) et la protection de la nature.",
   'Sécurité & immigration': "Les moyens de la police et de la justice, les règles sur l'immigration et le droit d'asile.",
+  'Services publics & audiovisuel': "Ce qui décide si la radio/TV publiques, La Poste, la SNCF, les hôpitaux restent des services publics (accessibles à tous, financés par l’impôt) ou deviennent des entreprises privées comme les autres.",
+  'Prix & pouvoir d’achat': "Les décisions qui font monter ou baisser les factures (énergie, essence, loyers, alimentation) et les salaires (SMIC) : qui bloque les prix, qui taxe les superprofits, qui augmente quoi.",
   'Collectivités & territoires': "L'argent des communes, du département et de la région : quelles dotations de l'État, quels impôts locaux, pour quelles dépenses (écoles, routes, RSA…).",
 };
 function enClair(s) {
@@ -100,8 +102,8 @@ function blocPctSurThemes(e, themes) {
   return { pct: n ? Math.round(100 * m / n) : null, n };
 }
 const PILIERS = [
-  { titre: 'Services publics', desc: 'santé, école, collectivités, sécurité', themes: ['Santé & médicaments', 'École & éducation', 'Collectivités & territoires', 'Sécurité & immigration'] },
-  { titre: 'Le peuple · pouvoir d’achat & travail', desc: 'prestations, retraites, chômage', themes: ['Prestations sociales & retraites', 'Travail & chômage'] },
+  { titre: 'Services publics', desc: 'santé, école, collectivités, sécurité', themes: ['Santé & médicaments', 'École & éducation', 'Collectivités & territoires', 'Sécurité & immigration', 'Services publics & audiovisuel'] },
+  { titre: 'Le peuple · pouvoir d’achat & travail', desc: 'prestations, retraites, chômage', themes: ['Prestations sociales & retraites', 'Travail & chômage', 'Prix & pouvoir d’achat'] },
   { titre: 'Biodiversité & environnement', desc: 'énergie, climat, accords commerciaux agricoles', themes: ['Écologie & énergie', 'Agriculture & accords commerciaux'] },
 ];
 function renderBlocThemes() {
