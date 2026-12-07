@@ -448,7 +448,7 @@
       <li><b>Abstention &amp; votes</b> : « Colorer la carte · abstention » ou « · résultats par parti » colore chaque commune pour l’un des 4 tours des législatives 2022/2024 (source : Ministère de l’Intérieur, data.gouv.fr). En mode votes, un <b>menu de parti</b> permet d’afficher le score de chaque candidat : LFI (NUPES 2022 / NFP 2024, J. Adda--Netter puis P. Andrieu), RN (J. Rancoule), Renaissance, LR (2024), UDI, Divers gauche (2022), Reconquête, ou les <b>réserves de voix LFI</b> (écart T2−T1 en points). Les <b>encadrés par territoire</b> suivent le mode choisi : abstention ou scores (moyennes pondérées).</li>
       <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15 des communes.</li>
       <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés.</li>
-      <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité.</li>
+      <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité. Quatre actions de référence (nov. 2026, export de carte) sont semées par défaut chez tout le monde ; si vous en supprimez une chez vous, elle ne réapparaît pas au rechargement.</li>
       <li>Tout est <b>enregistré automatiquement</b> dans votre navigateur. Le bouton <b>« Partager par lien »</b> copie un lien qui montre la carte telle que vous la voyez. Un lien reçu est <b>fusionné</b> avec votre version (confirmation demandée si vous avez déjà des données) : rien n'est perdu. Un lien est un <b>instantané</b> : les modifications faites après sa création n'y figurent pas — la personne doit <b>regénérer un lien</b> (« Partager par lien ») et vous l'envoyer pour que ses nouveautés remontent jusqu'à vous.</li>
     </ol>
     <h2>Règles d'utilisation</h2>
@@ -1790,6 +1790,8 @@ document.getElementById("reset").onclick = () => {
   activeGroup = null;
   actions = [];
   gaSuppr = [];
+  actSuppr = [];
+  try { localStorage.removeItem(ACT_SUPPR_KEY); } catch {}
   saveActions();
   refresh();
 };
@@ -1890,6 +1892,31 @@ document.getElementById("shareCopy").onclick = () => {
 
 let actions = [];
 let agendaShowPast = false;
+// --- Actions de reference semees par defaut (export de carte, etat nov.-dec. 2026 ; doublon "Tractage Villepinte" sans lieu exclu)
+const AG_SEED = [
+  { id: "seed-20261129-tractage-villepinte", titre: "Tractage Villepinte", date: "2026-11-29", heure: "11:00", lieu: "9 Route de Villespy 11150 Villepinte", gn: "Groupe d'action populaire de Bram", lat: 43.28188, lng: 2.08573 },
+  { id: "seed-20261128-collage-affiches", titre: "Collage d'affiches", date: "2026-11-28", heure: "11:00", lieu: "Place de la République Limoux", gn: "Limoux Causes Communes", lat: 43.05375, lng: 2.21763 },
+  { id: "seed-20261127-pap", titre: "Porte-à-porte", date: "2026-11-27", heure: "10:00", lieu: "Place de la République Limoux", gn: "Limoux Causes Communes", lat: 43.05375, lng: 2.21763 },
+  { id: "seed-20261124-pap", titre: "Porte-à-porte", date: "2026-11-24", heure: "11:00", lieu: "Place de la République Limoux", gn: "Limoux Causes Communes", lat: 43.05375, lng: 2.21763 }
+];
+const ACT_SUPPR_KEY = STORAGE_KEY + "-actsuppr";
+let actSuppr = [];
+function loadActSuppr() { try { const a = JSON.parse(localStorage.getItem(ACT_SUPPR_KEY)); if (Array.isArray(a)) actSuppr = a.map(String); } catch {} }
+function saveActSuppr() { try { localStorage.setItem(ACT_SUPPR_KEY, JSON.stringify(actSuppr)); } catch {} }
+function actKey(a) { return (a.titre + "|" + a.date + "|" + (a.heure || "") + "|" + (a.lieu || "")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, ""); }
+function mergeAgendaSeed() {
+  let added = 0;
+  AG_SEED.forEach(s => {
+    if (actSuppr.includes(s.id)) return;
+    if (actions.some(a => a.id === s.id || actKey(a) === actKey(s))) return;
+    const g = groupements.find(x => normGAName(x.nom) === normGAName(s.gn));
+    actions.push({ id: s.id, titre: s.titre, date: s.date, heure: s.heure || "", lieu: s.lieu || "", gid: g ? g.id : null, lat: s.lat ?? null, lng: s.lng ?? null });
+    added++;
+  });
+  if (added) saveActions();
+  return added;
+}
+
 const AG_KEY = STORAGE_KEY + "-agenda";
 
 function saveActions() { try { localStorage.setItem(AG_KEY, JSON.stringify(actions)); } catch {} }
@@ -2018,6 +2045,7 @@ function renderAgenda() {
       const a = actions.find(x => x.id === b.dataset.id);
       if (a && confirm(`Supprimer l'action « ${a.titre} » ?`)) {
         actions = actions.filter(x => x.id !== a.id);
+        if (a.id && String(a.id).startsWith("seed-") && !actSuppr.includes(a.id)) { actSuppr.push(a.id); saveActSuppr(); }
         saveActions();
         renderAgenda();
         renderGroupements();
@@ -2112,6 +2140,7 @@ document.getElementById("helpClose").onclick = () => {
 
 load();
 loadActions();
+loadActSuppr();
 setPins(pinsOn);
 document.getElementById("pinsToggle").onclick = () => setPins(!pinsOn);
 
@@ -2168,6 +2197,7 @@ dedupeGAAP();
 migrateDomiciliations();
 migrateActifs();
 mergeGAAP();
+mergeAgendaSeed();
 save();
 (async function loadFromHash() {
   const mb = location.hash.match(/^#b=(.+)$/);
