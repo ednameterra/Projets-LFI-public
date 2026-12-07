@@ -25,7 +25,7 @@ const SERIES = [
   {
     id: 'agriculture', titre: 'Agriculture, vin & accords commerciaux', accroche: 'Mercosur, concurrence étrangère sur le vin de l’Aude…',
     questions: [
-      { scrutin: 'VTANR5L17V456', elu: FALCON, situation: 'Les viticulteurs de l’Aude dénoncent la concurrence des vins sud-américains. Le 26 novembre 2024, l’Assemblée se prononce sur la déclaration du Gouvernement relative aux négociations de l’accord d’association entre l’UE et le Mercosur. Que vote Frédéric Falcon, député de la 2ᵉ circonscription ?' },
+      { scrutin: 'VTANR5L17V456', elu: FALCON, situation: 'Les viticulteurs de l’Aude dénoncent la concurrence des vins sud-américains, et le Rassemblement national a fait campagne contre l’accord UE-Mercosur. Pourtant, le 26 novembre 2024, l’Assemblée se prononce sur la déclaration du Gouvernement relative aux négociations de cet accord. Que vote Frédéric Falcon, député de la 2ᵉ circonscription ?' },
       { scrutin: 'VTANR5L17V691', elu: JORDAN, situation: 'Le 30 janvier 2025, l’Assemblée vote une résolution européenne visant à refuser la ratification de l’accord commercial UE-Mercosur. Que vote Édouard Jordan ?' },
     ],
   },

@@ -13,6 +13,32 @@ const scrutinByUid = u => D.scrutins.find(s => s.uid === u);
 const voteOf = (s, u) => (s.votes && s.votes[u]) || 'absent';
 const VOTE_LABEL = { pour: 'POUR', contre: 'CONTRE', abstention: 'ABSTENTION', absent: 'ABSENT (non-votant)' };
 
+// --- repères d'incohérence : vote de l'élu vs majorité présidentielle ---
+const BLOC_AN = ['EPR', 'DEM', 'HOR', 'LIOT'], BLOC_SN = ['LREMP', 'RDSEP', 'UCI'];
+const blocOf = chambre => chambre === 'AN' ? BLOC_AN : BLOC_SN;
+const blocNom = chambre => chambre === 'AN' ? 'EPR · Renaissance · MoDem · Horizons · Liot' : 'LREMP · RDSEP · Union centriste';
+function positionBloc(s) {
+  let p = 0, c = 0;
+  for (const g of (s.groupes || [])) if (blocOf(s.chambre).includes(g.label)) { p += g.pour || 0; c += g.contre || 0; }
+  return p > c ? 'pour' : c > p ? 'contre' : null;
+}
+function positionGroupe(s, e) {
+  const g = (s.groupes || []).find(x => x.label === e.groupe) || (s.groupes || []).find(x => x.label && e.groupe.includes(x.label));
+  return g ? g.positionMajoritaire : null;
+}
+// % global de votes communs avec la majorité présidentielle (même calcul que la page données)
+function blocPctGlobal(e) {
+  let n = 0, m = 0;
+  for (const s of D.scrutins) {
+    const v = s.votes && s.votes[e.uid];
+    if (v !== 'pour' && v !== 'contre') continue;
+    const pos = positionBloc(s);
+    if (!pos) continue;
+    n++; if (pos === v) m++;
+  }
+  return n ? Math.round(100 * m / n) : null;
+}
+
 // même vulgarisation que la page données (à partir des seuls textes officiels)
 function enClair(s) {
   const txt = (s.objet || '') + ' ' + (s.titre || '');
@@ -103,12 +129,25 @@ function repondre(choix) {
     return '<span class="groupe-pos"><strong>' + x.nom + '</strong>&nbsp;: <span class="chip ' + v + '">' + VOTE_LABEL[v] + '</span></span>';
   }).join(' ');
   const resClass = s.code === 'adopté' ? 'resultat-adopte' : 'resultat-rejete';
+  const bPos = positionBloc(s);
+  const gPos = positionGroupe(s, e);
+  const avecBloc = (reel === 'pour' || reel === 'contre') && bPos && reel === bPos;
+  const dissidence = (reel === 'pour' || reel === 'contre') && gPos && reel !== gPos;
+  const pctG = blocPctGlobal(e);
   const reveal = document.querySelector('.reveal');
   reveal.hidden = false;
   reveal.innerHTML =
     '<p class="reveal-titre">' + (ok ? '✓ Bonne réponse' : '✗ Raté') + ' — <strong>' + e.prenom + ' ' + e.nom + ' a voté&nbsp;:</strong> <span class="chip ' + reel + ' big">' + VOTE_LABEL[reel] + '</span></p>' +
     '<p class="sujet-clair"><strong>En clair :</strong> ' + enClair(s) + '</p>' +
     '<p class="note">Résultat du scrutin&nbsp;: <strong class="' + resClass + '">' + (s.code || '—') + '</strong> · le ' + fmtDate(s.date) + ' (' + (s.chambre === 'AN' ? 'Assemblée nationale' : 'Sénat') + ')</p>' +
+    '<div class="reperes">' +
+    '<p class="rep-titre">Ce vote, mis en regard&nbsp;:</p>' +
+    (bPos ? '<p class="rep-ligne">La <strong>majorité présidentielle</strong> (' + blocNom(s.chambre) + ') votait majoritairement <span class="chip ' + bPos + '">' + VOTE_LABEL[bPos] + '</span> → ' +
+      (avecBloc ? '<strong class="rep-oui">' + e.nom + ' a voté AVEC la majorité présidentielle</strong>' : e.nom + ' n’a pas voté avec la majorité présidentielle') + '</p>' : '') +
+    (gPos ? '<p class="rep-ligne">Son propre groupe (' + e.groupe + ') votait majoritairement <span class="chip ' + gPos + '">' + VOTE_LABEL[gPos] + '</span>' +
+      (dissidence ? ' → <strong>dissidence</strong>&nbsp;: vote contraire à la majorité de son groupe' : '') + '</p>' : '') +
+    (pctG !== null ? '<p class="rep-ligne">Sur l’ensemble des scrutins suivis&nbsp;: <strong>' + pctG + ' %</strong> des votes de ' + e.nom + ' rejoignent la majorité présidentielle.</p>' : '') +
+    '</div>' +
     '<div class="sujet-aude"><span class="note">Les autres élus de l’Aude sur ce même vote&nbsp;:</span> ' + autres + '</div>' +
     '<p class="note">Source&nbsp;: scrutins publics du Parlement (API Tricoteuses, ODbL) — vérifiable.</p>' +
     '<button class="btn" id="btn-suivant">' + (state.qIdx + 1 < serie.questions.length ? 'Question suivante →' : 'Voir le résultat de la série →') + '</button>';
@@ -154,6 +193,6 @@ async function boot() {
   }
   renderAccueil();
   // exposé pour les tests automatisés
-  window.__quiz = { state, startSerie, renderAccueil, renderQuestion, renderFinSerie, repondre, questionCourante, voteOf, scrutinByUid, eluByUid };
+  window.__quiz = { state, startSerie, renderAccueil, renderQuestion, renderFinSerie, repondre, questionCourante, voteOf, scrutinByUid, eluByUid, positionBloc, positionGroupe, blocPctGlobal };
 }
 boot();

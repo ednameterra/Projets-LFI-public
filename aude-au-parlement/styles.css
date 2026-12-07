@@ -136,3 +136,9 @@ h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.6re
 .score .lbl { display: block; color: var(--gris); font-size: .85rem; margin-top: 2px; }
 a.cta-donnees { display: inline-block; text-decoration: none; }
 a { color: var(--accent); }
+
+/* repères d'incohérence dans la révélation du quizz */
+.reperes { background: var(--papier); border-left: 4px solid var(--encre); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0; }
+.rep-titre { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--gris); margin: 0 0 6px; }
+.rep-ligne { font-size: .88rem; margin: 6px 0; }
+.rep-oui { color: var(--accent); }
