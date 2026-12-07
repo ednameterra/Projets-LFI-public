@@ -361,6 +361,7 @@
         <div class="fold-body">
           <button class="ghost" id="abstToggle">Colorer la carte · abstention 2022-2024</button>
           <button class="ghost" id="votesToggle">Colorer la carte · résultats par parti 2022-2024</button>
+          <button class="ghost" id="prioToggle">Colorer la carte · priorité porte-à-porte</button>
           <div id="abstRounds">
             <button class="ghost" data-round="t1-22">T1 2022</button>
             <button class="ghost" data-round="t2-22">T2 2022</button>
@@ -437,6 +438,7 @@
       <li><b>Limoux</b> est découpée en 3 secteurs (République, Guynemer, Saint-Jean), d’après l’adresse des 3 GA limouxin : chaque secteur s’attribue séparément.</li>
       <li><b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza).</li>
       <li><b>Abstention &amp; votes</b> : « Colorer la carte · abstention » ou « · résultats par parti » colore chaque commune pour l’un des 4 tours des législatives 2022/2024 (source : Ministère de l’Intérieur, data.gouv.fr). En mode votes, un <b>menu de parti</b> permet d’afficher le score de chaque candidat : LFI (NUPES 2022 / NFP 2024, J. Adda--Netter puis P. Andrieu), RN (J. Rancoule), Renaissance, LR (2024), UDI, Divers gauche (2022), Reconquête, ou les <b>réserves de voix LFI</b> (écart T2−T1 en points). Les <b>encadrés par territoire</b> suivent le mode choisi : abstention ou scores (moyennes pondérées).</li>
+      <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15 des communes.</li>
       <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité.</li>
       <li>Tout est <b>enregistré automatiquement</b> dans votre navigateur. Le bouton <b>« Partager par lien »</b> copie un lien qui montre la carte telle que vous la voyez. Un lien reçu est <b>fusionné</b> avec votre version (confirmation demandée si vous avez déjà des données) : rien n'est perdu. Un lien est un <b>instantané</b> : les modifications faites après sa création n'y figurent pas — la personne doit <b>regénérer un lien</b> (« Partager par lien ») et vous l'envoyer pour que ses nouveautés remontent jusqu'à vous.</li>
     </ol>
@@ -600,13 +602,13 @@ function showHover(code) {
   const ins = inscritsOf(code, "t2-24");
   const canCode = CANTON_OF[code.split("#")[0]];
   const canDiv = (canCode && CANTONS[canCode]) ? `<div class="hi-more">Canton : ${escapeHtml(CANTONS[canCode].nom)}</div>` : "";
-  const insDiv = (!abstentionMode && !votesMode && ins) ? `<div class="hi-sub">Inscrit·es (lég. 2024) : <b>${ins.toLocaleString("fr-FR")}</b></div>` : "";
+  const insDiv = (!abstentionMode && !votesMode && !prioMode && ins) ? `<div class="hi-sub">Inscrit·es (lég. 2024) : <b>${ins.toLocaleString("fr-FR")}</b></div>` : "";
   hoverInfo.innerHTML =
     `<div class="hi-name">${escapeHtml(communeName(code))}</div>` +
     (g
       ? `<div class="hi-sub"><span class="hi-dot" style="background:${g.color}"></span><span>${escapeHtml(g.nom)}${popTxt}</span></div>`
       : `<div class="hi-sub">Commune libre${popTxt}</div>`) +
-    (abstentionMode ? abstentionLine(code) : votesMode ? votesLine(code) : "") +
+    (abstentionMode ? abstentionLine(code) : votesMode ? votesLine(code) : prioMode ? prioLine(code) : "") +
     insDiv +
     canDiv;
   hoverInfo.style.display = "block";
@@ -651,11 +653,58 @@ rn:{"t1-22":{"11002":16,"11003":27,"11004":26,"11005":207,"11007":12,"11008":24,
 };
 const VOTE_META = {lfi:{nom:"LFI \u00b7 NUPES 2022 / NFP 2024",cand:{"t1-22":"Johanna ADDA--NETTER","t2-22":"Johanna ADDA--NETTER","t1-24":"Philippe ANDRIEU","t2-24":"Philippe ANDRIEU"}},rn:{nom:"Rassemblement National",cand:{"t1-22":"Julien RANCOULE","t2-22":"Julien RANCOULE","t1-24":"Julien RANCOULE","t2-24":"Julien RANCOULE"}},ens:{nom:"Renaissance",cand:{"t1-22":"Mireille ROBERT","t2-22":"Mireille ROBERT","t1-24":"Sylvie SOREL-LESTIN","t2-24":"Sylvie SOREL-LESTIN"}},lr:{nom:"Les R\u00e9publicains",cand:{"t1-24":"Jean-Fran\u00e7ois LECLERC"}},udi:{nom:"UDI (droite)",cand:{"t1-22":"Carine POTTIER","t2-22":"Carine POTTIER","t1-24":"Christine CHAMPION","t2-24":"Christine CHAMPION"}},rdg:{nom:"Divers gauche (RDG)",cand:{"t1-22":"Aur\u00e9lien TURCHETTO","t2-22":"Aur\u00e9lien TURCHETTO"}},rec:{nom:"Reconqu\u00eate",cand:{"t1-22":"Val\u00e9rie DUCOM","t2-22":"Val\u00e9rie DUCOM","t1-24":"Nathalie MARTEEL","t2-24":"Nathalie MARTEEL"}}};
 const RSV_CLASSES = [[0,"#D1271C"],[10,"#FFFCF4"],[15,"#EBDEFA"],[20,"#CF9FF0"],[25,"#A05CE0"],[Infinity,"#4C0297"]];
+// --- Priorite porte-a-porte : croisement score LFI (T1 2024) x chute de participation (T1 2022 -> T1 2024)
+const PRIO_CLASSES = [[0.18, "#FFFCF4"], [0.30, "#F6DCB8"], [0.45, "#EEAE7D"], [0.60, "#D96B3F"], [Infinity, "#D1271C"]];
+const PRIO_LVL = [[0.18, "faible"], [0.30, "à surveiller"], [0.45, "moyenne"], [0.60, "forte"], [Infinity, "haute"]];
+const PRIO = (() => {
+  const codes = Object.keys(VOTE_EXPRS["t1-24"]).filter(c => ABSTENTION_2024_T1[c] != null && ABSTENTION_2022_T1[c] != null);
+  const lfi = {}, delta = {};
+  codes.forEach(c => {
+    lfi[c] = 100 * ((VOTE_VOIX.lfi["t1-24"] || {})[c] || 0) / VOTE_EXPRS["t1-24"][c];
+    delta[c] = ABSTENTION_2024_T1[c] - ABSTENTION_2022_T1[c];
+  });
+  const norm = o => { const v = Object.values(o); const mn = Math.min.apply(null, v), mx = Math.max.apply(null, v); return x => (mx > mn) ? (x - mn) / (mx - mn) : 0.5; };
+  const nL = norm(lfi), nD = norm(delta);
+  const out = {};
+  codes.forEach(c => { out[c] = { s: +(0.5 * nL(lfi[c]) + 0.5 * nD(delta[c])).toFixed(4), lfi: +lfi[c].toFixed(2), d: +delta[c].toFixed(2) }; });
+  return out;
+})();
+function prioOf(code) { return PRIO[code.split("#")[0]] || null; }
+function prioColor(code) { const p = prioOf(code); if (!p) return "#8a8a86"; for (const [lim, col] of PRIO_CLASSES) if (p.s < lim) return col; return "#D1271C"; }
+function prioLvl(code) { const p = prioOf(code); if (!p) return "—"; for (const [lim, lbl] of PRIO_LVL) if (p.s < lim) return lbl; return "haute"; }
+function prioLine(code) {
+  const p = prioOf(code);
+  if (!p) return '<div class="hi-sub">Priorité porte-à-porte : données indisponibles</div>';
+  return `<div class="hi-abst"><span class="ha-lbl">Priorité porte-à-porte</span><span class="ha-val">${prioLvl(code)}</span></div>` +
+    `<div class="hi-det">Score LFI T1 2024 : ${fmtPct1(p.lfi)} · Chute de participation T1 2022 → T1 2024 : ${fmtDelta(p.d)} · score ${p.s.toFixed(2)} / 1</div>`;
+}
+function renderPrioLegend() {
+  document.getElementById("abstLegendRows").innerHTML = PRIO_CLASSES.map(([lim, col], i) => {
+    const lbl = i === 0 ? "score &lt; " + lim + " · " + PRIO_LVL[i][1]
+      : lim === Infinity ? "score ≥ " + PRIO_CLASSES[i-1][0] + " · " + PRIO_LVL[i][1]
+      : "score " + PRIO_CLASSES[i-1][0] + " – " + lim + " · " + PRIO_LVL[i][1];
+    return '<div class="lg-row"><span class="lg-chip" style="background:' + col + '"></span>' + lbl + '</div>';
+  }).join("");
+}
+function renderPrioStats(box) {
+  const head = document.createElement("div");
+  head.className = "abs-note";
+  head.textContent = "Ciblage porte-à-porte — score = 50 % score LFI (T1 2024) + 50 % chute de participation (T1 2022 → T1 2024), chaque critère ramené entre 0 et 1 sur la circo. Top 15 :";
+  box.appendChild(head);
+  Object.entries(PRIO).sort((a, b) => b[1].s - a[1].s).slice(0, 15).forEach(([c, p], i) => {
+    const card = document.createElement("div");
+    card.className = "abs-card";
+    card.innerHTML = `<div class="abs-name"><span class="hi-dot" style="background:${prioColor(c)}"></span><span>#${i + 1} · ${escapeHtml(communeName(c))}</span><span class="abs-n" style="font-weight:400;color:#666">· ${prioLvl(c)}</span></div>` +
+      `<div class="abs-tours">LFI T1 2024 : <b>${fmtPct1(p.lfi)}</b> · Chute participation : <b>${fmtDelta(p.d)}</b> · score <b>${p.s.toFixed(2)}</b></div>`;
+    box.appendChild(card);
+  });
+}
 let abstentionMode = false;
 let abstRound = "t2-24";
 let votesMode = false;
 let votesRound = "t2-24";
 let votesParty = "lfi";
+let prioMode = false;
 const VOTES_CLASSES = [[20, "#FFFCF4"], [30, "#EBDEFA"], [40, "#CF9FF0"], [50, "#A05CE0"], [Infinity, "#4C0297"]];
 const ABST_CLASSES = {
   "2022": [[35, "#FFFCF4"], [40, "#F6DCB8"], [45, "#EEAE7D"], [50, "#D96B3F"], [Infinity, "#D1271C"]],
@@ -683,9 +732,9 @@ function abstentionLine(code) {
     : `<div class="hi-abst"><span class="ha-lbl">Abstention ${abstLabel()}</span><span class="ha-val">${v.toLocaleString("fr-FR")} %</span></div>` + det;
 }
 function currentStyle(code) {
-  if (abstentionMode || votesMode) {
+  if (abstentionMode || votesMode || prioMode) {
     return {
-      fillColor: (abstentionMode ? abstColor(code) : votesColor(code)),
+      fillColor: (prioMode ? prioColor(code) : abstentionMode ? abstColor(code) : votesColor(code)),
       fillOpacity: 0.85,
       color: "#212320",
       weight: 1,
@@ -697,6 +746,7 @@ function currentStyle(code) {
 function setAbstentionMode(on) {
   abstentionMode = on;
   if (on && votesMode) { votesMode = false; document.getElementById("votesToggle").classList.remove("abst-active"); document.getElementById("votesParty").style.display = "none"; }
+  if (on && prioMode) { prioMode = false; document.getElementById("prioToggle").classList.remove("abst-active"); }
   document.getElementById("abstToggle").classList.toggle("abst-active", on);
   document.getElementById("abstRounds").style.display = on ? "flex" : "none";
   updateLegend();
@@ -787,6 +837,7 @@ document.getElementById("votesParty").onchange = e => setVotesParty(e.target.val
 function setVotesMode(on) {
   votesMode = on;
   if (on && abstentionMode) { abstentionMode = false; document.getElementById("abstToggle").classList.remove("abst-active"); }
+  if (on && prioMode) { prioMode = false; document.getElementById("prioToggle").classList.remove("abst-active"); }
   document.getElementById("votesToggle").classList.toggle("abst-active", on);
   document.getElementById("abstRounds").style.display = on ? "flex" : "none";
   document.getElementById("votesParty").style.display = on ? "block" : "none";
@@ -796,6 +847,19 @@ function setVotesMode(on) {
   applyHighlight();
 }
 document.getElementById("votesToggle").onclick = () => setVotesMode(!votesMode);
+
+function setPrioMode(on) {
+  prioMode = on;
+  if (on && abstentionMode) { abstentionMode = false; document.getElementById("abstToggle").classList.remove("abst-active"); }
+  if (on && votesMode) { votesMode = false; document.getElementById("votesToggle").classList.remove("abst-active"); document.getElementById("votesParty").style.display = "none"; }
+  document.getElementById("prioToggle").classList.toggle("abst-active", on);
+  document.getElementById("abstRounds").style.display = "none";
+  updateLegend();
+  renderAbstStats();
+  if (geoLayer) geoLayer.eachLayer(l => l.setStyle(currentStyle(l.feature.properties.code)));
+  applyHighlight();
+}
+document.getElementById("prioToggle").onclick = () => setPrioMode(!prioMode);
 
 function createGroupement(nom) {
   nom = (nom || "").trim();
@@ -842,10 +906,14 @@ function renderRSVLlegend() {
 function updateLegend() {
   const lg = document.getElementById("abstLegend");
   if (!lg) return;
-  if (!abstentionMode && !votesMode) { lg.style.display = "none"; return; }
+  if (!abstentionMode && !votesMode && !prioMode) { lg.style.display = "none"; return; }
   lg.style.display = "block";
   const tourTxt = " (" + ((votesMode ? votesRound : abstRound).startsWith("t1") ? "1ᵉʳ" : "2ᵉ") + " tour)";
-  if (votesMode) {
+  if (prioMode) {
+    document.getElementById("abstLgTitle").textContent = "Priorité porte-à-porte";
+    document.getElementById("abstLgSrc").textContent = "Score = 50 % score LFI (T1 2024, % des exprimés) + 50 % chute de participation (abstention T1 2024 − T1 2022, en points), chaque critère ramené entre 0 et 1 sur les 292 communes — source : Ministère de l'Intérieur (data.gouv.fr)";
+    renderPrioLegend();
+  } else if (votesMode) {
     const lgSrc = document.getElementById("abstLgSrc");
     if (votesParty === "reserves") {
       document.getElementById("abstLgTitle").textContent = "Réserves de voix LFI · Δ T2−T1 " + votesYear();
@@ -883,7 +951,7 @@ document.querySelectorAll("#abstRounds .ghost").forEach(b => b.onclick = () => (
 setAbstRound("t2-24");
 
 function onCommuneClick(code) {
-  if (abstentionMode || votesMode) { showHover(code); return; }
+  if (abstentionMode || votesMode || prioMode) { showHover(code); return; }
   if (activeGroup === null) {
     showToast("Sélectionnez d'abord un groupement dans le panneau de gauche.");
     return;
@@ -1053,6 +1121,7 @@ function renderAbstStats() {
   const box = document.getElementById("abstStats");
   if (!box) return;
   box.innerHTML = "";
+  if (prioMode) { renderPrioStats(box); return; }
   const gas = actifs();
   if (!gas.length) {
     box.innerHTML = '<div class="abs-note">' + (votesMode
@@ -1170,7 +1239,7 @@ function applyHighlight() {
     const base = currentStyle(code);
     const dans = target && target.communes.includes(code);
     const hl = { ...base }; // les fines frontieres internes restent visibles sous le liseré extérieur
-    if (dans && !abstentionMode && !votesMode) hl.fillOpacity = Math.min(0.95, base.fillOpacity + 0.2);
+    if (dans && !abstentionMode && !votesMode && !prioMode) hl.fillOpacity = Math.min(0.95, base.fillOpacity + 0.2);
     l.setStyle(hl);
     if (dans && l.bringToFront) l.bringToFront();
   });
