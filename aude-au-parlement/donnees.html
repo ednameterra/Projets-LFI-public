@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Les députés de l'Aude, en chiffres — données complètes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800;9..144,900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header>
+  <p class="kicker">Aude (11) · Assemblée nationale</p>
+  <h1>Les députés de l'Aude, en chiffres</h1>
+  <p class="pitch">Votes, présence, questions au gouvernement : uniquement des <strong>faits publics et vérifiables</strong> (données officielles du Parlement, licence ODbL-1.0).</p>
+  <p class="note"><a href="index.html">← Faire d’abord le quiz « Que votent vraiment vos députés ? »</a></p>
+</header>
+
+<main>
+  <div class="filtres" id="filtres">
+    <button data-chambre="AN" class="filtre actif">Députés</button>
+    <button data-chambre="SN" class="filtre">Sénateurs</button>
+    <button data-chambre="all" class="filtre">Tous</button>
+  </div>
+
+  <section id="fiches" class="fiches"></section>
+
+  <section id="sujets">
+    <h2>Les sujets qui comptent dans l'Aude</h2>
+    <p class="note">Votes triés par thème, avec la position de chaque groupe parlementaire. « En clair » = résumé à partir du titre officiel du dossier et de la clause « visant à… » du texte — aucune interprétation ajoutée. Filtre :</p>
+    <div class="filtres" id="filtres-themes"></div>
+    <div id="sujets-liste"></div>
+  </section>
+
+  <details class="bloc">
+    <summary>Votes communs avec la majorité présidentielle</summary>
+    <p class="note">% de leurs votes identiques à la position majoritaire du bloc présidentiel (Renaissance, MoDem, Horizons, Liot à l'Assemblée ; LREMP, RDSEP, UCI au Sénat), sur tous les scrutins suivis. Le propre parti de l'élu et l'UDR sont exclus du comparatif.</p>
+    <div id="affinites-grid" class="grid"></div>
+  </details>
+
+  <details class="bloc">
+    <summary>Activité détaillée (législature en cours)</summary>
+    <div id="activite-grid" class="grid"></div>
+  </details>
+
+  <details class="bloc">
+    <summary>Questions écrites récentes</summary>
+    <div id="questions-list"></div>
+  </details>
+
+  <details class="bloc">
+    <summary>Tous les scrutins récents — votes détaillés</summary>
+    <p class="note">Légende :
+      <span class="chip pour">POUR</span> <span class="chip contre">CONTRE</span>
+      <span class="chip abstention">ABSTENTION</span> <span class="chip absent">ABSENT</span>
+      <span class="chip dissidence">DISSIDENCE</span> = vote contraire à la majorité de son propre groupe
+    </p>
+    <div class="table-wrap">
+      <table id="table-scrutins"><thead></thead><tbody></tbody></table>
+    </div>
+  </details>
+</main>
+
+<footer>
+  <p>Données du <span id="date-gen"></span> — <span id="sources"></span> · mise à jour automatique quotidienne.</p>
+  <details id="mentions">
+    <summary>Mentions légales &amp; éditeur</summary>
+    <div>
+      <p><strong>Éditeur :</strong> projet citoyen édité via le compte GitHub <strong>@ednameterra</strong> — contact : https://github.com/ednameterra. <em>À remplacer par le nom de la personne/association et un contact direct avant la période de campagne officielle (obligation légale d'identification de l'éditeur).</em></p>
+      <p><strong>Hébergeur :</strong> GitHub Pages (GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, USA).</p>
+      <p><strong>Sources :</strong> données publiques officielles du Parlement français via l'API Tricoteuses (licence ODbL-1.0). Chaque chiffre est vérifiable à la source.</p>
+      <p><strong>Règles respectées :</strong> contenu strictement factuel ; aucune publicité payante ; aucune donnée personnelle (RGPD) ; silence électoral respecté (workflow de mise à jour à désactiver la veille du scrutin 00h00 → fermeture des bureaux).</p>
+    </div>
+  </details>
+</footer>
+
+<script src="data/data.js"></script>
+<script src="data/dossiers.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
