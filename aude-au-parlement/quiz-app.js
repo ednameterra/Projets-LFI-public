@@ -51,7 +51,7 @@ function enClair(s) {
   return 'Ce vote porte sur : ' + base;
 }
 
-const state = { file: [], serieIdx: 0, qIdx: 0, score: 0, total: 0, serieScore: 0, serieTotal: 0, repondu: false, seriesFaites: new Set() };
+const state = { file: [], serieIdx: 0, qIdx: 0, score: 0, total: 0, serieScore: 0, serieTotal: 0, repondu: false, avecBloc: 0, seriesFaites: new Set() };
 
 function show(id) {
   for (const s of ['quiz-accueil', 'quiz-en-cours', 'quiz-fin']) $('#' + s).hidden = (s !== id);
@@ -147,6 +147,7 @@ function repondre(choix) {
   const avecBloc = (reel === 'pour' || reel === 'contre') && bPos && reel === bPos;
   const dissidence = (reel === 'pour' || reel === 'contre') && gPos && reel !== gPos;
   const pctG = blocPctGlobal(e);
+  if (avecBloc) state.avecBloc++;
   const reveal = document.querySelector('.reveal');
   reveal.hidden = false;
   reveal.innerHTML =
@@ -185,6 +186,8 @@ function renderFinSerie() {
     (reste.length
       ? '<button class="btn" id="btn-serie-suivante">Série suivante : ' + Q.series[reste[0]].titre + ' →</button> '
       : '') +
+    (state.avecBloc
+      ? '<p class="rep-vedette">★ Sur les ' + state.total + ' questions jouées, <strong>' + state.avecBloc + ' votes</strong> des députés de l’Aude sont identiques à ceux de la majorité présidentielle.</p>' : '') +
     (toutFait
       ? '<p class="note">Vous avez fait toutes les séries — score global ' + state.score + '/' + state.total + '.</p>' : '') +
     '<p style="margin-top:14px"><a class="btn cta-donnees" href="donnees.html">Voir toutes les données des élus de l’Aude →</a></p>' +
