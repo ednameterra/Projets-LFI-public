@@ -49,7 +49,12 @@ function importance(s) {
 // --- affinités de vote : on met en lumière la majorité présidentielle ---
 const BLOC_PRESIDENTIEL = ['EPR', 'DEM', 'HOR', 'LIOT', 'LREMP', 'RDSEP', 'UCI'];
 const ABREV_GROUPE = [[/rassemblement national/i, 'RN'], [/socialiste/i, 'SOC'], [/insoumis/i, 'LFI-NFP'], [/écologiste/i, 'ECOS'], [/droite républicaine/i, 'DR']];
-function propreGroupe(e) { for (const [re, a] of ABREV_GROUPE) if (re.test(e.groupe || '')) return a; return null; }
+function propreGroupe(e) {
+  const g = (e.groupe || '').trim();
+  if (/^[A-Z0-9-]{2,8}$/.test(g)) return g; // e.groupe est déjà un sigle (RN, SOCPO…)
+  for (const [re, a] of ABREV_GROUPE) if (re.test(g)) return a;
+  return null;
+}
 function blocPresLabel(e) { return e.chambre === 'AN' ? 'Renaissance (EPR) · MoDem (DEM) · Horizons (HOR) · Liot (LIOT)' : 'La République ensemble (LREMP) · RDSEP · Union centriste (UCI)'; }
 function affinite(e) {
   const n = {}, match = {};
