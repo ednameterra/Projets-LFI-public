@@ -400,6 +400,7 @@
         <div class="fold-body">
           <button class="ghost" id="bvToggle" style="width:100%">Afficher les lieux de vote</button>
           <div id="bvNote" style="margin-top:8px;font-size:.8rem"></div>
+          <a class="ghost" style="display:block;text-align:center;margin-top:6px" href="bureaux-de-vote-circo3-2022-2024.pdf" target="_blank" rel="noopener">📄 PDF par bureau (T1/T2 2022 &amp; 2024)</a>
         </div>
       </details>
 
@@ -446,7 +447,7 @@
       <li><b>Limoux</b> est découpée en 3 secteurs (République, Guynemer, Saint-Jean), d’après l’adresse des 3 GA limouxin : chaque secteur s’attribue séparément.</li>
       <li><b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza).</li>
       <li><b>Abstention &amp; votes</b> : « Colorer la carte · abstention » ou « · résultats par parti » colore chaque commune pour l’un des 4 tours des législatives 2022/2024 (source : Ministère de l’Intérieur, data.gouv.fr). En mode votes, un <b>menu de parti</b> permet d’afficher le score de chaque candidat : LFI (NUPES 2022 / NFP 2024, J. Adda--Netter puis P. Andrieu), RN (J. Rancoule), Renaissance, LR (2024), UDI, Divers gauche (2022), Reconquête, ou les <b>réserves de voix LFI</b> (écart T2−T1 en points). Les <b>encadrés par territoire</b> suivent le mode choisi : abstention ou scores (moyennes pondérées).</li>
-      <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15 des communes.</li>
+      <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15. Hors ciblage : communes de moins de 150 hab. et bureaux de moins de 100 inscrits (le porte-à-porte y est peu pertinent). Un PDF récapitulatif par bureau (T1/T2 2022 et 2024) est téléchargeable dans la section « Lieux de vote ».</li>
       <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation).</li>
       <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité. Quatre actions de référence (nov. 2026, export de carte) sont semées par défaut chez tout le monde ; si vous en supprimez une chez vous, elle ne réapparaît pas au rechargement.</li>
       <li>Tout est <b>enregistré automatiquement</b> dans votre navigateur. Le bouton <b>« Partager par lien »</b> copie un lien qui montre la carte telle que vous la voyez. Un lien reçu est <b>fusionné</b> avec votre version (confirmation demandée si vous avez déjà des données) : rien n'est perdu. Un lien est un <b>instantané</b> : les modifications faites après sa création n'y figurent pas — la personne doit <b>regénérer un lien</b> (« Partager par lien ») et vous l'envoyer pour que ses nouveautés remontent jusqu'à vous.</li>
@@ -515,7 +516,7 @@ const BV_PRIO = (() => {
   es.forEach(e => { out[e[0]] = +(0.5 * nL(e[1][7]) + 0.5 * nD(e[1][5] - e[1][1])).toFixed(4); });
   return out;
 })();
-function bvPrioColor(k) { const sc = BV_PRIO[k]; if (sc == null) return "#8a8a86"; for (const [lim, col] of PRIO_CLASSES) if (sc < lim) return col; return "#D1271C"; }
+function bvPrioColor(k) { const st = BV_STATS[k]; if (st && st[4] < 100) return "#8a8a86"; const sc = BV_PRIO[k]; if (sc == null) return "#8a8a86"; for (const [lim, col] of PRIO_CLASSES) if (sc < lim) return col; return "#D1271C"; }
 function bvPrioLvl(sc) { if (sc == null) return "—"; if (sc >= 0.6) return "haute"; if (sc >= 0.45) return "forte"; if (sc >= 0.3) return "moyenne"; if (sc >= 0.18) return "à surveiller"; return "faible"; }
 function bvPopupHtml(a) {
   const st = bvStats(a[0], a[1]);
@@ -532,7 +533,7 @@ function bvPopupHtml(a) {
     row("Exprimés", st[2], st[6]) +
     row("Score LFI (Mélenchon / NUP)", pc(st[3]), pc(st[7])) +
     '</table>' +
-    '<div style="font-size:.78rem;margin-top:4px">Chute de participation (abst. lég. − prés.) : <b>' + (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1).replace(".", ",") + " pt</b>" + (d >= 10 ? " — forte chute" : "") + "<br>Priorité porte-à-porte du bureau : <b>" + bvPrioLvl(sc) + "</b> (score " + (sc != null ? sc.toFixed(2) : "—") + " / 1)</div>";
+    '<div style="font-size:.78rem;margin-top:4px">Chute de participation (abst. lég. − prés.) : <b>' + (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1).replace(".", ",") + " pt</b>" + (d >= 10 ? " — forte chute" : "") + "<br>Priorité porte-à-porte du bureau : <b>" + (st[4] < 100 ? "hors ciblage (< 100 inscrits)" : bvPrioLvl(sc)) + "</b> (score " + (sc != null ? sc.toFixed(2) : "—") + " / 1)</div>";
 }
 function paintBureaux() {
   if (!bvLayer) return;
@@ -717,11 +718,14 @@ const PRIO = (() => {
   return out;
 })();
 function prioOf(code) { return PRIO[code.split("#")[0]] || null; }
-function prioColor(code) { const p = prioOf(code); if (!p) return "#8a8a86"; for (const [lim, col] of PRIO_CLASSES) if (p.s < lim) return col; return "#D1271C"; }
-function prioLvl(code) { const p = prioOf(code); if (!p) return "—"; for (const [lim, lbl] of PRIO_LVL) if (p.s < lim) return lbl; return "haute"; }
+function prioEligible(code) { const pop = populationOf(code.split("#")[0]); return pop == null || pop >= 150; } // sous 150 hab. le porte-a-porte est peu pertinent
+function prioColor(code) { const p = prioOf(code); if (!p || !prioEligible(code)) return "#8a8a86"; for (const [lim, col] of PRIO_CLASSES) if (p.s < lim) return col; return "#D1271C"; }
+function prioLvl(code) { const p = prioOf(code); if (!p || !prioEligible(code)) return "hors ciblage"; for (const [lim, lbl] of PRIO_LVL) if (p.s < lim) return lbl; return "haute"; }
 function prioLine(code) {
   const p = prioOf(code);
   if (!p) return '<div class="hi-sub">Priorité porte-à-porte : données indisponibles</div>';
+  if (!prioEligible(code)) return `<div class="hi-abst"><span class="ha-lbl">Priorité porte-à-porte</span><span class="ha-val">hors ciblage</span></div>` +
+    `<div class="hi-det">Commune de moins de 150 hab. : le porte-à-porte y est peu pertinent. Score LFI T1 2024 : ${fmtPct1(p.lfi)} · Chute de participation T1 2022 → T1 2024 : ${fmtDelta(p.d)}</div>`;
   return `<div class="hi-abst"><span class="ha-lbl">Priorité porte-à-porte</span><span class="ha-val">${prioLvl(code)}</span></div>` +
     `<div class="hi-det">Score LFI T1 2024 : ${fmtPct1(p.lfi)} · Chute de participation T1 2022 → T1 2024 : ${fmtDelta(p.d)} · score ${p.s.toFixed(2)} / 1</div>`;
 }
@@ -736,9 +740,9 @@ function renderPrioLegend() {
 function renderPrioStats(box) {
   const head = document.createElement("div");
   head.className = "abs-note";
-  head.textContent = "Ciblage porte-à-porte — score = 50 % score LFI (T1 2024) + 50 % chute de participation (T1 2022 → T1 2024), chaque critère ramené entre 0 et 1 sur la circo. Top 15 :";
+  head.textContent = "Ciblage porte-à-porte — score = 50 % score LFI (T1 2024) + 50 % chute de participation (T1 2022 → T1 2024), chaque critère ramené entre 0 et 1 sur la circo. Top 15 (communes de 150 hab. et + uniquement) :";
   box.appendChild(head);
-  Object.entries(PRIO).sort((a, b) => b[1].s - a[1].s).slice(0, 15).forEach(([c, p], i) => {
+  Object.entries(PRIO).filter(([c]) => prioEligible(c)).sort((a, b) => b[1].s - a[1].s).slice(0, 15).forEach(([c, p], i) => {
     const card = document.createElement("div");
     card.className = "abs-card";
     card.innerHTML = `<div class="abs-name"><span class="hi-dot" style="background:${prioColor(c)}"></span><span>#${i + 1} · ${escapeHtml(communeName(c))}</span><span class="abs-n" style="font-weight:400;color:#666">· ${prioLvl(c)}</span></div>` +
@@ -962,7 +966,7 @@ function updateLegend() {
   const tourTxt = " (" + ((votesMode ? votesRound : abstRound).startsWith("t1") ? "1ᵉʳ" : "2ᵉ") + " tour)";
   if (prioMode) {
     document.getElementById("abstLgTitle").textContent = "Priorité porte-à-porte";
-    document.getElementById("abstLgSrc").textContent = "Score = 50 % score LFI (T1 2024, % des exprimés) + 50 % chute de participation (abstention T1 2024 − T1 2022, en points), chaque critère ramené entre 0 et 1 sur les 292 communes — source : Ministère de l'Intérieur (data.gouv.fr)";
+    document.getElementById("abstLgSrc").textContent = "Score = 50 % score LFI (T1 2024, % des exprimés) + 50 % chute de participation (abstention T1 2024 − T1 2022, en points), chaque critère ramené entre 0 et 1 sur les 292 communes — source : Ministère de l'Intérieur (data.gouv.fr). Hors ciblage : communes < 150 hab., bureaux < 100 inscrits.";
     renderPrioLegend();
   } else if (votesMode) {
     const lgSrc = document.getElementById("abstLgSrc");
