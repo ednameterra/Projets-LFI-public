@@ -111,6 +111,15 @@ h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.6re
 .bloc-hero .bloc-lbl small { color: var(--gris); font-size: .72rem; }
 .aff-bar.hero { height: 14px; margin: 4px 0 6px; }
 
+/* tableau par thème : votes communs avec la majorité présidentielle */
+.bloc-table { margin-top: 12px; }
+.bloc-table td { text-align: center; font-weight: 700; }
+.bloc-table td.cell-vide { color: var(--absent); font-weight: 400; }
+.bloc-table td.haut { background: #fbe3e6; color: var(--accent); }
+.pilier { border-top: 4px solid var(--accent); }
+.pilier h3 { font-family: 'Fraunces', Georgia, serif; }
+.pilier-vals { font-size: .9rem; margin: 6px 0 0; }
+
 /* --- quizz --- */
 .series-grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); margin-top: 14px; }
 .serie-carte { background: var(--carte); border: 1.5px solid var(--bord); border-radius: 14px; padding: 16px 18px; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }

@@ -81,6 +81,54 @@ function affinite(e) {
   return { list, blocPct: bn ? Math.round(100 * bm / bn) : null, blocN: bn };
 }
 
+// --- % de votes communs avec la majorité présidentielle, par thème ---
+function positionBloc(s) {
+  let p = 0, c = 0;
+  for (const g of (s.groupes || [])) if (BLOC_PRESIDENTIEL.includes(g.label)) { p += g.pour || 0; c += g.contre || 0; }
+  return p > c ? 'pour' : c > p ? 'contre' : null;
+}
+function blocPctSurThemes(e, themes) {
+  let n = 0, m = 0;
+  for (const s of D.scrutins) {
+    if (!themes || !(s.themes || []).some(t => themes.includes(t))) continue;
+    const v = s.votes && s.votes[e.uid];
+    if (v !== 'pour' && v !== 'contre') continue;
+    const pos = positionBloc(s);
+    if (!pos) continue;
+    n++; if (pos === v) m++;
+  }
+  return { pct: n ? Math.round(100 * m / n) : null, n };
+}
+const PILIERS = [
+  { titre: 'Services publics', desc: 'santé, école, collectivités, sécurité', themes: ['Santé & médicaments', 'École & éducation', 'Collectivités & territoires', 'Sécurité & immigration'] },
+  { titre: 'Le peuple · pouvoir d’achat & travail', desc: 'prestations, retraites, chômage', themes: ['Prestations sociales & retraites', 'Travail & chômage'] },
+  { titre: 'Biodiversité & environnement', desc: 'énergie, climat, accords commerciaux agricoles', themes: ['Écologie & énergie', 'Agriculture & accords commerciaux'] },
+];
+function renderBlocThemes() {
+  const elus = elusOf();
+  const themes = [...new Set(D.scrutins.flatMap(s => s.themes || []))].sort();
+  const head = '<tr><th>Thème</th>' + elus.map(e => '<th>' + e.nom + '</th>').join('') + '</tr>';
+  const rows = themes.map(t => {
+    const cells = elus.map(e => {
+      const r = blocPctSurThemes(e, [t]);
+      if (r.pct === null) return '<td class="cell-vide">—</td>';
+      return '<td class="' + (r.pct >= 50 ? 'haut' : '') + '" title="' + r.n + ' scrutins">' + r.pct + ' %</td>';
+    }).join('');
+    return '<tr><td>' + t + '</td>' + cells + '</tr>';
+  }).join('');
+  const piliers = PILIERS.map(p => {
+    const vals = elus.map(e => {
+      const r = blocPctSurThemes(e, p.themes);
+      return e.nom + ' : ' + (r.pct === null ? '—' : '<strong>' + r.pct + ' %</strong>');
+    }).join(' · ');
+    return '<div class="carte pilier"><h3>' + p.titre + '</h3><p class="note">' + p.desc + '</p><p class="pilier-vals">' + vals + '</p></div>';
+  }).join('');
+  document.getElementById('bloc-themes').innerHTML =
+    '<h3>Par thème : % de votes communs avec la majorité présidentielle</h3>' +
+    '<div class="table-wrap"><table class="bloc-table"><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
+    '<div class="grid" style="margin-top:14px">' + piliers + '</div>';
+}
+
 function repartition(e) {
   let pour = 0, contre = 0, abst = 0, absent = 0;
   for (const s of D.scrutins) {
@@ -298,6 +346,7 @@ function renderAll() {
   renderFiches(elus);
   renderSujets();
   renderAffinites();
+  renderBlocThemes();
   renderActivite(elus);
   renderTable();
 }
