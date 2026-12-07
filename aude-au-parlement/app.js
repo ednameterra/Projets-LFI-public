@@ -46,8 +46,11 @@ function importance(s) {
   return score;
 }
 
-// --- affinités de vote avec chaque groupe ---
+// --- affinités de vote : on met en lumière la majorité présidentielle ---
 const BLOC_PRESIDENTIEL = ['EPR', 'DEM', 'HOR', 'LIOT', 'LREMP', 'RDSEP', 'UCI'];
+const ABREV_GROUPE = [[/rassemblement national/i, 'RN'], [/socialiste/i, 'SOC'], [/insoumis/i, 'LFI-NFP'], [/écologiste/i, 'ECOS'], [/droite républicaine/i, 'DR']];
+function propreGroupe(e) { for (const [re, a] of ABREV_GROUPE) if (re.test(e.groupe || '')) return a; return null; }
+function blocPresLabel(e) { return e.chambre === 'AN' ? 'Renaissance (EPR) · MoDem (DEM) · Horizons (HOR) · Liot (LIOT)' : 'La République ensemble (LREMP) · RDSEP · Union centriste (UCI)'; }
 function affinite(e) {
   const n = {}, match = {};
   for (const s of D.scrutins) {
@@ -61,9 +64,11 @@ function affinite(e) {
       if (pos === v) match[L] = (match[L] || 0) + 1;
     }
   }
+  const propre = propreGroupe(e);
+  // on exclut le propre parti de l'élu et l'UDR (alliance affichée) : peu parlant
   const list = Object.entries(n)
     .map(([label, c]) => ({ label, pct: Math.round(100 * (match[label] || 0) / c), n: c }))
-    .filter(x => x.n >= 5)
+    .filter(x => x.n >= 5 && x.label !== propre && x.label !== 'UDR')
     .sort((x, y) => y.pct - x.pct || y.n - x.n)
     .slice(0, 6);
   let bn = 0, bm = 0;
@@ -92,6 +97,7 @@ function voteBar(e) {
 // --- Carte PNG partageable (téléchargement uniquement, pas d'aperçu inline) ---
 function carteSVG(e) {
   const s = D.stats[e.uid] || {};
+  const aff = affinite(e);
   const a = (D.activite && D.activite[e.uid]) || { metriques: [] };
   const val = (m, p) => { const x = a.metriques.find(y => y.mesure === m && y.periode === p); return x ? x.valeur : '—'; };
   const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
@@ -114,7 +120,10 @@ function carteSVG(e) {
   <text x="320" y="520" fill="#17203a" font-family="sans-serif" font-size="46" font-weight="800">${val('questions-ecrites', 'LEGISLATURE')}</text>
   <text x="40" y="585" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">DISSIDENCES</text>
   <text x="40" y="640" fill="#e6a817" font-family="sans-serif" font-size="46" font-weight="800">${s.dissidences || 0}</text>
-  <text x="40" y="685" fill="#5c6678" font-family="sans-serif" font-size="14">Faits publics vérifiables — Assemblée nationale / Sénat (ODbL) · ${fmtDate(D.generatedAt)}</text>
+  <text x="320" y="585" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">AVEC LA MAJORITÉ PRÉS.</text>
+  <text x="320" y="640" fill="#c8102e" font-family="sans-serif" font-size="46" font-weight="800">${aff.blocPct === null ? '—' : aff.blocPct}<tspan font-size="24"> %</tspan></text>
+  <text x="320" y="664" fill="#5c6678" font-family="sans-serif" font-size="13">de votes communs (${aff.blocN} scrutins)</text>
+  <text x="40" y="700" fill="#5c6678" font-family="sans-serif" font-size="14">Faits publics vérifiables — Assemblée nationale / Sénat (ODbL) · ${fmtDate(D.generatedAt)}</text>
 </svg>`;
 }
 
@@ -140,8 +149,11 @@ function telechargerCarte(e, btn) {
 
 function textePartage(e) {
   const s = D.stats[e.uid] || {};
+  const aff = affinite(e);
   const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-  return e.prenom + ' ' + e.nom + ', député·e de l\'Aude (' + e.groupe + ') : ' + taux + ' % de présence aux votes récents. Chiffres officiels, vérifiables : ' + location.href;
+  return e.prenom + ' ' + e.nom + ', élu·e de l\'Aude (' + e.groupe + ') : ' + taux + ' % de présence aux votes récents' +
+    (aff.blocPct === null ? '' : ' — et ' + aff.blocPct + ' % de votes en commun avec la majorité présidentielle') +
+    '. Chiffres officiels, vérifiables : ' + location.href;
 }
 
 // --- Rendu ---
@@ -165,7 +177,7 @@ function renderFiches(elus) {
         <div><b>${val('questions-ecrites', 'LEGISLATURE')}</b><span>questions</span></div>
         <div><b>${s.dissidences || 0}</b><span>dissidences</span></div>
       </div>
-      <p class="affinite-ligne">Vote le plus souvent avec : <strong>${aff.list.slice(0, 2).map(x => x.label + ' (' + x.pct + ' %)').join(', ')}</strong></p>
+      <p class="bloc-pres-fiche">${aff.blocPct === null ? 'Votes communs avec la majorité présidentielle : pas assez de scrutins' : 'A voté <strong>avec la majorité présidentielle</strong> dans <span class="bloc-num">' + aff.blocPct + ' %</span> de ses votes <small>(' + aff.blocN + ' scrutins)</small>'}</p>
       <div class="btns">
         <button class="btn" data-action="dl">Carte PNG</button>
         <button class="btn secondaire" data-action="copy">Copier le texte</button>
@@ -223,9 +235,12 @@ function renderAffinites() {
   const elus = elusOf();
   document.getElementById('affinites-grid').innerHTML = elus.map(e => {
     const aff = affinite(e);
-    const blocLine = aff.blocPct === null ? '' : '<p class="bloc-pres-line">Vote avec la <strong>majorité présidentielle</strong> (EPR, DEM, HOR, LIOT) : <strong>' + aff.blocPct + ' %</strong> de ses votes (' + aff.blocN + ' scrutins)</p>';
+    const hero = aff.blocPct === null
+      ? '<p class="note">Pas assez de scrutins pour calculer.</p>'
+      : '<div class="bloc-hero"><span class="bloc-num">' + aff.blocPct + ' %</span><span class="bloc-lbl">de ses votes <strong>en commun avec la majorité présidentielle</strong><br><small>' + blocPresLabel(e) + ' — ' + aff.blocN + ' scrutins</small></span></div>' +
+        '<div class="aff-bar hero"><span class="bloc-pres" style="width:' + aff.blocPct + '%"></span></div>';
     const bars = aff.list.map(x => '<div class="aff-row"><span class="aff-label">' + x.label + '</span><span class="aff-bar"><span class="' + (BLOC_PRESIDENTIEL.includes(x.label) ? 'bloc-pres' : '') + '" style="width:' + x.pct + '%"></span></span><span class="aff-pct">' + x.pct + ' %</span></div>').join('');
-    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3>' + blocLine + '<div class="aff-liste">' + (bars || '<p class="note">Pas assez de votes pour calculer.</p>') + '</div></div>';
+    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3>' + hero + (bars ? '<p class="note" style="margin:10px 0 0">Votes communs avec les autres groupes :</p><div class="aff-liste">' + bars + '</div>' : '') + '</div>';
   }).join('');
 }
 

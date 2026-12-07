@@ -100,3 +100,13 @@ h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.6re
 .aff-bar span.bloc-pres { background: var(--accent); }
 .aff-bar span:not(.bloc-pres) { background: #b9c2d0; }
 .bloc-pres-line { font-size: .85rem; margin: 8px 0 0; }
+
+/* focus : votes communs avec la majorité présidentielle */
+.bloc-pres-fiche { font-size: .88rem; background: #fbe3e6; border-left: 4px solid var(--accent); border-radius: 0 10px 10px 0; padding: 10px 14px; margin: 12px 0 0; }
+.bloc-pres-fiche .bloc-num { font-family: 'Fraunces', Georgia, serif; font-weight: 900; font-size: 1.6rem; color: var(--accent); }
+.bloc-pres-fiche small { color: var(--gris); font-size: .72rem; }
+.bloc-hero { display: flex; align-items: center; gap: 14px; margin: 10px 0 8px; }
+.bloc-hero .bloc-num { font-family: 'Fraunces', Georgia, serif; font-weight: 900; font-size: 2.8rem; line-height: 1; color: var(--accent); }
+.bloc-hero .bloc-lbl { font-size: .85rem; }
+.bloc-hero .bloc-lbl small { color: var(--gris); font-size: .72rem; }
+.aff-bar.hero { height: 14px; margin: 4px 0 6px; }
