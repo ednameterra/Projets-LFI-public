@@ -10,38 +10,29 @@ const elusOf = () => chambre === 'all' ? D.elus : D.elus.filter(e => e.chambre =
 $('#date-gen').textContent = fmtDate(D.generatedAt);
 $('#sources').textContent = D.sources.join(' ; ');
 
-function renderAll() {
-  const elus = elusOf();
-  renderFiches(elus);
-  renderSujets();
-  renderAffinites();
-  renderActivite(elus);
-  renderTable();
-}
-
-
-
-// --- Vulgarisation (à partir des textes officiels uniquement) ---
+// --- Vulgarisation (uniquement à partir des textes officiels) ---
 const GLOSSAIRE = {
-  'Agriculture & accords commerciaux': "Accords de libre-échange (Mercosur, CETA…) : abaissent les droits de douane entre l'UE et ces pays, avec des règles sur l'agriculture, l'environnement et le travail.",
-  'Santé & médicaments': "Textes sur le remboursement des soins, le prix des médicaments, les déserts médicaux et l'hôpital public.",
-  'Prestations sociales & retraites': "Textes sur les retraites, les aides au logement (APL), le RSA et les prestations sociales en général.",
-  'Travail & chômage': "Textes sur le chômage, le SMIC, les licenciements et le code du travail.",
-  'École & éducation': "Textes sur l'école, le lycée, l'université et les enseignants.",
-  'Écologie & énergie': "Textes sur le climat, l'énergie (carburants, nucléaire, renouvelables) et la biodiversité.",
-  'Sécurité & immigration': "Textes sur la police, la délinquance, l'immigration et le droit d'asile.",
-  'Collectivités & territoires': "Textes sur les budgets des communes, départements et régions (dotations de l'État, dette, fiscalité locale).",
+  'Agriculture & accords commerciaux': "Accords de libre-échange (Mercosur, CETA…) : l'UE supprime ou réduit les droits de douane avec ces pays. Pour les agriculteurs de l'Aude, ça veut dire plus de concurrence étrangère sur la viande, les céréales, le vin…",
+  'Santé & médicaments': "Ce qui décide si un soin ou un médicament est remboursé, à quel prix, et combien de médecins il reste près de chez vous (déserts médicaux).",
+  'Prestations sociales & retraites': "Le montant des retraites et des aides (APL, RSA…) que touchent les habitants : qui y a droit, combien, et est-ce que ça suivra l'inflation.",
+  'Travail & chômage': "Les règles du travail : salaire minimum (SMIC), indemnités chômage, facilité ou non à licencier.",
+  'École & éducation': "L'école et l'université : effectifs dans les classes, recrutement des enseignants, contenu des programmes.",
+  'Écologie & énergie': "Le prix de l'essence et de l'électricité, la transition énergétique (nucléaire, solaire, éolien) et la protection de la nature.",
+  'Sécurité & immigration': "Les moyens de la police et de la justice, les règles sur l'immigration et le droit d'asile.",
+  'Collectivités & territoires': "L'argent des communes, du département et de la région : quelles dotations de l'État, quels impôts locaux, pour quelles dépenses (écoles, routes, RSA…).",
 };
 function enClair(s) {
   const txt = (s.objet || '') + ' ' + (s.titre || '');
   const m = txt.match(/visant à ([^,.]{10,220})/i);
-  let base = m ? 'Ce texte vise à ' + m[1].trim() + '.' : (s.objet || '').slice(0, 200);
+  let base = m ? m[1].trim() : (s.objet || '').replace(/^(l'|le |la |les |sur |à )/i, '').slice(0, 200);
+  base = base.replace(/portant|visant à|tendant à/gi, ' ').replace(/\s+/g, ' ').trim();
+  base = base.charAt(0).toUpperCase() + base.slice(1);
   const d = window.DOSSIERS && window.DOSSIERS[s.uid];
-  if (d && d.dossier) base += ' — Dossier : « ' + d.dossier + ' »';
-  return base;
+  base += (d && d.dossier) ? ' (loi « ' + d.dossier + ' »).' : '.';
+  return 'Ce vote porte sur : ' + base;
 }
 
-// --- importance d'un scrutin (calcul front) ---
+// --- importance d'un scrutin ---
 function importance(s) {
   const txt = (s.objet || '') + ' ' + (s.titre || '');
   let score = 0;
@@ -54,6 +45,9 @@ function importance(s) {
   if ((s.themes || []).length) score += 30;
   return score;
 }
+
+// --- affinités de vote avec chaque groupe ---
+const BLOC_PRESIDENTIEL = ['EPR', 'DEM', 'HOR', 'LIOT', 'LREMP', 'RDSEP', 'UCI'];
 function affinite(e) {
   const n = {}, match = {};
   for (const s of D.scrutins) {
@@ -67,65 +61,52 @@ function affinite(e) {
       if (pos === v) match[L] = (match[L] || 0) + 1;
     }
   }
-  return Object.entries(n)
+  const list = Object.entries(n)
     .map(([label, c]) => ({ label, pct: Math.round(100 * (match[label] || 0) / c), n: c }))
     .filter(x => x.n >= 5)
     .sort((x, y) => y.pct - x.pct || y.n - x.n)
     .slice(0, 6);
+  let bn = 0, bm = 0;
+  for (const [label, c] of Object.entries(n)) if (BLOC_PRESIDENTIEL.includes(label)) { bn += c; bm += (match[label] || 0); }
+  return { list, blocPct: bn ? Math.round(100 * bm / bn) : null, blocN: bn };
 }
 
-let themeActif = 'Marquants';
-function renderSujets() {
-  const tous = D.scrutins.flatMap(s => s.themes || []);
-  const themes = [...new Set(tous)].sort();
-  const chips = ['Marquants', 'Tous', ...themes];
-  const ft = document.getElementById('filtres-themes');
-  ft.innerHTML = chips.map(t => '<button class="filtre' + (t === themeActif ? ' actif' : '') + '" data-theme="' + t + '">' + t + '</button>').join('');
-  ft.querySelectorAll('.filtre').forEach(b => b.addEventListener('click', () => { themeActif = b.dataset.theme; renderSujets(); }));
-  let liste;
-  if (themeActif === 'Marquants') liste = [...D.scrutins].sort((x, y) => importance(y) - importance(x)).slice(0, 12);
-  else if (themeActif === 'Tous') liste = D.scrutins.filter(s => (s.themes || []).length);
-  else liste = D.scrutins.filter(s => (s.themes || []).includes(themeActif));
-  const elus = elusOf();
-  document.getElementById('sujets-liste').innerHTML = liste.map(s => {
-    const groupes = (s.groupes || []).map(g => {
-      const pos = g.positionMajoritaire;
-      const cls = pos === 'pour' ? 'pour' : pos === 'contre' ? 'contre' : 'abstention';
-      return '<span class="groupe-pos" title="' + g.pour + ' pour / ' + g.contre + ' contre / ' + g.abstentions + ' abst. / ' + g.nonVotants + ' non-votants">' + g.label + ' : <span class="chip ' + cls + '">' + String(pos).toUpperCase() + '</span></span>';
-    }).join(' ');
-    const votesAude = elus.map(e => {
-      const v = s.votes[e.uid];
-      const key = v === 'pour' ? 'pour' : v === 'contre' ? 'contre' : v === 'abstention' ? 'abstention' : 'absent';
-      return '<span class="groupe-pos"><strong>' + e.nom + '</strong> : <span class="chip ' + key + '">' + (v ? key.toUpperCase() : 'ABSENT') + '</span></span>';
-    }).join(' ');
-    const resClass = s.code === 'adopté' ? 'resultat-adopte' : 'resultat-rejete';
-    return '<article class="sujet-carte"><div class="sujet-head"><span class="sujet-date">' + fmtDate(s.date) + '</span><span class="sujet-theme">' + ((s.themes || [])[0] || '') + '</span><span class="' + resClass + '">' + (s.code || '') + '</span></div>' +
-      '<p class="sujet-objet">' + (s.objet || '') + '</p>' +
-      '<p class="sujet-clair"><strong>En clair :</strong> ' + enClair(s) + '</p>' +
-      (((s.themes || [])[0] && GLOSSAIRE[(s.themes || [])[0]]) ? '<p class="sujet-glossaire">' + GLOSSAIRE[(s.themes || [])[0]] + '</p>' : '') +
-      '<div class="sujet-groupes">' + groupes + '</div>' +
-      '<div class="sujet-aude">' + votesAude + '</div></article>';
-  }).join('') || '<p class="note">Aucun scrutin tagué sur ce thème dans la période récente.</p>';
+function repartition(e) {
+  let pour = 0, contre = 0, abst = 0, absent = 0;
+  for (const s of D.scrutins) {
+    const v = s.votes[e.uid];
+    if (v === 'pour') pour++; else if (v === 'contre') contre++; else if (v === 'abstention') abst++; else absent++;
+  }
+  return { pour, contre, abst, absent, total: pour + contre + abst + absent };
+}
+function voteBar(e) {
+  const r = repartition(e);
+  if (!r.total) return '';
+  const p = (n) => Math.round(100 * n / r.total);
+  return '<span class="vb pour" style="width:' + p(r.pour) + '%" title="POUR ' + r.pour + '"></span>' +
+         '<span class="vb contre" style="width:' + p(r.contre) + '%" title="CONTRE ' + r.contre + '"></span>' +
+         '<span class="vb abst" style="width:' + p(r.abst) + '%" title="ABSTENTION ' + r.abst + '"></span>' +
+         '<span class="vb absent" style="width:' + p(r.absent) + '%" title="ABSENT ' + r.absent + '"></span>';
 }
 
-// --- Fiche député (le cœur de la page) ---
+// --- Carte PNG partageable (téléchargement uniquement, pas d'aperçu inline) ---
 function carteSVG(e) {
   const s = D.stats[e.uid] || {};
   const a = (D.activite && D.activite[e.uid]) || { metriques: [] };
   const val = (m, p) => { const x = a.metriques.find(y => y.mesure === m && y.periode === p); return x ? x.valeur : '—'; };
   const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-  const titre = e.chambre === 'AN' ? `${e.circo}ᵉ circonscription de l'Aude` : "Sénat — Aude";
+  const titre = e.chambre === 'AN' ? e.circo + 'ᵉ circonscription de l\'Aude' : 'Sénat — Aude';
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="750" viewBox="0 0 600 750">
   <rect width="600" height="750" rx="24" fill="#ffffff"/>
   <rect x="0" y="0" width="600" height="14" rx="7" fill="#c8102e"/>
   <text x="40" y="72" fill="#c8102e" font-family="sans-serif" font-size="19" font-weight="bold" letter-spacing="2">L'AUDE AU PARLEMENT</text>
-  <text x="40" y="135" fill="#17203a" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="800">${esc(e.prenom)} ${esc(e.nom)}</text>
+  <text x="40" y="135" fill="#17203a" font-family="Georgia, serif" font-size="44" font-weight="800">${esc(e.prenom)} ${esc(e.nom)}</text>
   <text x="40" y="170" fill="#c8102e" font-family="sans-serif" font-size="23" font-weight="700">${esc(e.groupe)}</text>
   <text x="40" y="200" fill="#5c6678" font-family="sans-serif" font-size="18">${esc(titre)}</text>
   <line x1="40" y1="235" x2="560" y2="235" stroke="#e6e1d5" stroke-width="2"/>
   <text x="40" y="290" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">PRÉSENCE AUX VOTES RÉCENTS</text>
-  <text x="40" y="365" fill="#17203a" font-family="Georgia, 'Times New Roman', serif" font-size="96" font-weight="800">${taux}<tspan font-size="44"> %</tspan></text>
+  <text x="40" y="365" fill="#17203a" font-family="Georgia, serif" font-size="96" font-weight="800">${taux}<tspan font-size="44"> %</tspan></text>
   <text x="40" y="415" fill="#5c6678" font-family="sans-serif" font-size="16">sur ${s.scrutins || 0} scrutins (${s.absents || 0} absences)</text>
   <text x="40" y="465" fill="#5c6678" font-family="sans-serif" font-size="19" letter-spacing="1">AMENDEMENTS</text>
   <text x="40" y="520" fill="#17203a" font-family="sans-serif" font-size="46" font-weight="800">${val('amendements', 'LEGISLATURE')}</text>
@@ -160,9 +141,10 @@ function telechargerCarte(e, btn) {
 function textePartage(e) {
   const s = D.stats[e.uid] || {};
   const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-  return `${e.prenom} ${e.nom}, député·e de l'Aude (${e.groupe}) : ${taux} % de présence aux votes récents. Chiffres officiels, vérifiables : ${location.href}`;
+  return e.prenom + ' ' + e.nom + ', député·e de l\'Aude (' + e.groupe + ') : ' + taux + ' % de présence aux votes récents. Chiffres officiels, vérifiables : ' + location.href;
 }
 
+// --- Rendu ---
 function renderFiches(elus) {
   const grid = $('#fiches');
   grid.innerHTML = elus.map(e => {
@@ -170,19 +152,20 @@ function renderFiches(elus) {
     const a = (D.activite && D.activite[e.uid]) || { metriques: [] };
     const val = (m, p) => { const x = a.metriques.find(y => y.mesure === m && y.periode === p); return x ? x.valeur : '—'; };
     const taux = s.scrutins ? Math.round(100 * s.participes / s.scrutins) : 0;
-    const titre = e.chambre === 'AN' ? `${e.circo}ᵉ circonscription` : 'Sénateur·rice';
+    const titre = e.chambre === 'AN' ? e.circo + 'ᵉ circonscription' : 'Sénateur·rice';
+    const aff = affinite(e);
     return `
     <article class="fiche" data-uid="${e.uid}">
       <div class="fiche-head"><h3>${e.prenom} ${e.nom}</h3><span class="groupe">${e.groupe}</span></div>
       <p class="circo">${titre} de l'Aude</p>
       <div class="big-stat"><span class="num">${taux} %</span><span class="lbl">de présence aux ${s.scrutins || 0} derniers votes (${s.absents || 0} absences)</span></div>
+      <div class="vote-bar" title="Répartition de ses votes : vert=POUR, rouge=CONTRE, gris=abstention, clair=absent">${voteBar(e)}</div>
       <div class="mini-stats">
         <div><b>${val('amendements', 'LEGISLATURE')}</b><span>amendements</span></div>
         <div><b>${val('questions-ecrites', 'LEGISLATURE')}</b><span>questions</span></div>
         <div><b>${s.dissidences || 0}</b><span>dissidences</span></div>
       </div>
-      <p class="affinite-ligne">Vote le plus souvent avec : <strong>${affinite(e).slice(0, 2).map(x => x.label + " (" + x.pct + " %)").join(", ")}</strong></p>
-      <div class="carte-preview">${carteSVG(e)}</div>
+      <p class="affinite-ligne">Vote le plus souvent avec : <strong>${aff.list.slice(0, 2).map(x => x.label + ' (' + x.pct + ' %)').join(', ')}</strong></p>
       <div class="btns">
         <button class="btn" data-action="dl">Carte PNG</button>
         <button class="btn secondaire" data-action="copy">Copier le texte</button>
@@ -201,17 +184,51 @@ function renderFiches(elus) {
   });
 }
 
+let themeActif = 'Marquants';
+function renderSujets() {
+  const tous = D.scrutins.flatMap(s => s.themes || []);
+  const themes = [...new Set(tous)].sort();
+  const chips = ['Marquants', 'Tous', ...themes];
+  const ft = document.getElementById('filtres-themes');
+  ft.innerHTML = chips.map(t => '<button class="filtre' + (t === themeActif ? ' actif' : '') + '" data-theme="' + t + '">' + t + '</button>').join('');
+  ft.querySelectorAll('.filtre').forEach(b => b.addEventListener('click', () => { themeActif = b.dataset.theme; renderSujets(); }));
+  let liste;
+  if (themeActif === 'Marquants') liste = [...D.scrutins].sort((x, y) => importance(y) - importance(x)).slice(0, 12);
+  else if (themeActif === 'Tous') liste = D.scrutins.filter(s => (s.themes || []).length);
+  else liste = D.scrutins.filter(s => (s.themes || []).includes(themeActif));
+  const elus = elusOf();
+  document.getElementById('sujets-liste').innerHTML = liste.map(s => {
+    const groupes = (s.groupes || []).map(g => {
+      const pos = g.positionMajoritaire;
+      const cls = pos === 'pour' ? 'pour' : pos === 'contre' ? 'contre' : 'abstention';
+      return '<span class="groupe-pos" title="' + g.pour + ' pour / ' + g.contre + ' contre / ' + g.abstentions + ' abst. / ' + g.nonVotants + ' non-votants">' + g.label + ' : <span class="chip ' + cls + '">' + String(pos).toUpperCase() + '</span></span>';
+    }).join(' ');
+    const votesAude = elus.map(e => {
+      const v = s.votes[e.uid];
+      const key = v === 'pour' ? 'pour' : v === 'contre' ? 'contre' : v === 'abstention' ? 'abstention' : 'absent';
+      return '<span class="groupe-pos"><strong>' + e.nom + '</strong> : <span class="chip ' + key + '">' + (v ? key.toUpperCase() : 'ABSENT') + '</span></span>';
+    }).join(' ');
+    const resClass = s.code === 'adopté' ? 'resultat-adopte' : 'resultat-rejete';
+    const theme0 = (s.themes || [])[0] || '';
+    return '<article class="sujet-carte"><div class="sujet-head"><span class="sujet-date">' + fmtDate(s.date) + '</span><span class="sujet-theme">' + theme0 + '</span><span class="' + resClass + '">' + (s.code || '') + '</span></div>' +
+      '<p class="sujet-objet">' + (s.objet || '') + '</p>' +
+      '<p class="sujet-clair"><strong>En clair :</strong> ' + enClair(s) + '</p>' +
+      (theme0 && GLOSSAIRE[theme0] ? '<p class="sujet-glossaire">' + GLOSSAIRE[theme0] + '</p>' : '') +
+      '<div class="sujet-groupes">' + groupes + '</div>' +
+      '<div class="sujet-aude">' + votesAude + '</div></article>';
+  }).join('') || '<p class="note">Aucun scrutin tagué sur ce thème dans la période récente.</p>';
+}
 
 function renderAffinites() {
   const elus = elusOf();
   document.getElementById('affinites-grid').innerHTML = elus.map(e => {
     const aff = affinite(e);
-    const bars = aff.map(x => '<div class="aff-row"><span class="aff-label">' + x.label + '</span><span class="aff-bar"><span style="width:' + x.pct + '%"></span></span><span class="aff-pct">' + x.pct + ' %</span></div>').join('');
-    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3><div class="aff-liste">' + (bars || '<p class="note">Pas assez de votes pour calculer.</p>') + '</div></div>';
+    const blocLine = aff.blocPct === null ? '' : '<p class="bloc-pres-line">Vote avec la <strong>majorité présidentielle</strong> (EPR, DEM, HOR, LIOT) : <strong>' + aff.blocPct + ' %</strong> de ses votes (' + aff.blocN + ' scrutins)</p>';
+    const bars = aff.list.map(x => '<div class="aff-row"><span class="aff-label">' + x.label + '</span><span class="aff-bar"><span class="' + (BLOC_PRESIDENTIEL.includes(x.label) ? 'bloc-pres' : '') + '" style="width:' + x.pct + '%"></span></span><span class="aff-pct">' + x.pct + ' %</span></div>').join('');
+    return '<div class="carte"><h3>' + e.prenom + ' ' + e.nom + '</h3>' + blocLine + '<div class="aff-liste">' + (bars || '<p class="note">Pas assez de votes pour calculer.</p>') + '</div></div>';
   }).join('');
 }
 
-// --- Activité détaillée ---
 const MESURES = [
   ['presence-commission', 'Présence en commission', 'LEGISLATURE'],
   ['questions-ecrites', 'Questions écrites', 'LEGISLATURE'],
@@ -232,10 +249,8 @@ function renderActivite(elus) {
       (qs ? '<details style="margin-top:10px"><summary>Questions récentes (' + a.questions.total + ' au total)</summary>' + qs + '</details>' : '') +
       '</div>';
   }).join('');
-  $('#questions-list').innerHTML = '';
 }
 
-// --- Table des scrutins ---
 const libelles = { pour: 'POUR', contre: 'CONTRE', abstention: 'ABSTENTION' };
 function renderTable() {
   const elus = elusOf();
@@ -258,17 +273,30 @@ function renderTable() {
   }).join('');
 }
 
+function renderAll() {
+  const elus = elusOf();
+  renderFiches(elus);
+  renderSujets();
+  renderAffinites();
+  renderActivite(elus);
+  renderTable();
+}
+
 document.querySelectorAll('.filtre').forEach(btn => {
   btn.addEventListener('click', () => {
     document.querySelectorAll('.filtre').forEach(b => b.classList.remove('actif'));
     btn.classList.add('actif');
     chambre = btn.dataset.chambre;
-    async function boot() {
+    renderAll();
+  });
+});
+
+async function boot() {
   const parts = D.parts || 0;
   for (let i = 0; i < parts; i++) {
     await new Promise((res, rej) => {
-      const sc = document.createElement("script");
-      sc.src = "data/data-part-" + String(i).padStart(2, "0") + ".js";
+      const sc = document.createElement('script');
+      sc.src = 'data/data-part-' + String(i).padStart(2, '0') + '.js';
       sc.onload = res; sc.onerror = rej;
       document.head.appendChild(sc);
     });
@@ -276,7 +304,3 @@ document.querySelectorAll('.filtre').forEach(btn => {
   renderAll();
 }
 boot();
-  });
-});
-
-renderAll();
