@@ -448,7 +448,7 @@
       <li><b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza).</li>
       <li><b>Abstention &amp; votes</b> : « Colorer la carte · abstention » ou « · résultats par parti » colore chaque commune pour l’un des 4 tours des législatives 2022/2024 (source : Ministère de l’Intérieur, data.gouv.fr). En mode votes, un <b>menu de parti</b> permet d’afficher le score de chaque candidat : LFI (NUPES 2022 / NFP 2024, J. Adda--Netter puis P. Andrieu), RN (J. Rancoule), Renaissance, LR (2024), UDI, Divers gauche (2022), Reconquête, ou les <b>réserves de voix LFI</b> (écart T2−T1 en points). Les <b>encadrés par territoire</b> suivent le mode choisi : abstention ou scores (moyennes pondérées).</li>
       <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15. Hors ciblage : communes de moins de 150 hab. et bureaux de moins de 100 inscrits (le porte-à-porte y est peu pertinent). Un PDF récapitulatif par bureau (T1/T2 2022 et 2024) est téléchargeable dans la section « Lieux de vote ».</li>
-      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation).</li>
+      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation). La fiche d’un bureau indique aussi ses <b>adresses rattachées</b> (délimitation officielle REU INSEE) et, pour les 12 communes à plusieurs bureaux (Carcassonne, Castelnaudary, Limoux, Quillan, Montréal, Bram…), la <b>liste des rues avec plages de numéros</b> de chaque bureau — reprise rue par rue en annexe du PDF.</li>
       <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité. Quatre actions de référence (nov. 2026, export de carte) sont semées par défaut chez tout le monde ; si vous en supprimez une chez vous, elle ne réapparaît pas au rechargement.</li>
       <li>Tout est <b>enregistré automatiquement</b> dans votre navigateur. Le bouton <b>« Partager par lien »</b> copie un lien qui montre la carte telle que vous la voyez. Un lien reçu est <b>fusionné</b> avec votre version (confirmation demandée si vous avez déjà des données) : rien n'est perdu. Un lien est un <b>instantané</b> : les modifications faites après sa création n'y figurent pas — la personne doit <b>regénérer un lien</b> (« Partager par lien ») et vous l'envoyer pour que ses nouveautés remontent jusqu'à vous.</li>
     </ol>
@@ -518,10 +518,35 @@ const BV_PRIO = (() => {
 })();
 function bvPrioColor(k) { const st = BV_STATS[k]; if (st && st[4] < 100) return "#8a8a86"; const sc = BV_PRIO[k]; if (sc == null) return "#8a8a86"; for (const [lim, col] of PRIO_CLASSES) if (sc < lim) return col; return "#D1271C"; }
 function bvPrioLvl(sc) { if (sc == null) return "—"; if (sc >= 0.6) return "haute"; if (sc >= 0.45) return "forte"; if (sc >= 0.3) return "moyenne"; if (sc >= 0.18) return "à surveiller"; return "faible"; }
+const BV_ADR_URL = "bureaux-adresses.json";
+let bvAdrData = null, bvAdrPromise = null;
+function bvAdr() {
+  if (bvAdrData) return Promise.resolve(bvAdrData);
+  if (!bvAdrPromise) bvAdrPromise = fetch(BV_ADR_URL).then(r => (r.ok ? r.json() : null)).then(j => { bvAdrData = j; return j; }).catch(() => { bvAdrPromise = null; return null; });
+  return bvAdrPromise;
+}
+function bvAdrHtml(a) {
+  const k = bvKey(a[0], a[1]);
+  bvAdr().then(j => {
+    const el = document.querySelector('.bvadr[data-bvk="' + k + '"]');
+    if (!el) return;
+    if (!j) { el.textContent = "Adresses rattachées (REU INSEE) : indisponibles"; return; }
+    const has = j.n && (k in j.n);
+    let h = "Adresses rattachées (REU INSEE) : " + (has ? "<b>" + j.n[k] + "</b>" : "non renseigné pour ce bureau");
+    const st = j.s && j.s[k];
+    if (st && st.length) {
+      h += ' — <details style="margin-top:2px"><summary style="cursor:pointer">Rues et numéros de ce bureau (' + st.length + ' voies)</summary><div style="max-height:180px;overflow:auto;margin-top:2px">';
+      for (const pr of st) h += escapeHtml(pr[0]) + " : " + escapeHtml(pr[1]) + "<br>";
+      h += "</div></details>";
+    }
+    el.innerHTML = h;
+  });
+  return '<div class="bvadr" data-bvk="' + k + '" style="font-size:.78rem;margin-top:4px;color:#3d3f3c">Adresses rattachées (REU INSEE) : chargement…</div>';
+}
 function bvPopupHtml(a) {
   const st = bvStats(a[0], a[1]);
   const head = "<b>" + escapeHtml(a[2]) + "</b> — bureau " + escapeHtml(a[1]) + "<br>" + escapeHtml((a[3] ? a[3] + ", " : "") + communeName(a[0]));
-  if (!st) return head + '<br><i>Résultats 2022 indisponibles pour ce bureau.</i>';
+  if (!st) return head + '<br><i>Résultats 2022 indisponibles pour ce bureau.</i>' + bvAdrHtml(a);
   const pc = x => x.toFixed(1).replace(".", ",") + " %";
   const row = (lbl, vp, vl) => '<tr><td>' + lbl + '</td><td style="text-align:right">' + vp + '</td><td style="text-align:right">' + vl + '</td></tr>';
   const d = +(st[5] - st[1]).toFixed(1);
@@ -533,7 +558,7 @@ function bvPopupHtml(a) {
     row("Exprimés", st[2], st[6]) +
     row("Score LFI (Mélenchon / NUP)", pc(st[3]), pc(st[7])) +
     '</table>' +
-    '<div style="font-size:.78rem;margin-top:4px">Chute de participation (abst. lég. − prés.) : <b>' + (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1).replace(".", ",") + " pt</b>" + (d >= 10 ? " — forte chute" : "") + "<br>Priorité porte-à-porte du bureau : <b>" + (st[4] < 100 ? "hors ciblage (< 100 inscrits)" : bvPrioLvl(sc)) + "</b> (score " + (sc != null ? sc.toFixed(2) : "—") + " / 1)</div>";
+    '<div style="font-size:.78rem;margin-top:4px">Chute de participation (abst. lég. − prés.) : <b>' + (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1).replace(".", ",") + " pt</b>" + (d >= 10 ? " — forte chute" : "") + "<br>Priorité porte-à-porte du bureau : <b>" + (st[4] < 100 ? "hors ciblage (< 100 inscrits)" : bvPrioLvl(sc)) + "</b> (score " + (sc != null ? sc.toFixed(2) : "—") + " / 1)</div>" + bvAdrHtml(a);
 }
 function paintBureaux() {
   if (!bvLayer) return;
@@ -2224,7 +2249,7 @@ function setBureaux(on) {
       return m;
     });
     bvLayer = L.layerGroup(ms);
-    document.getElementById("bvNote").textContent = BUREAUX.length + " bureaux de vote · adresses officielles (REU, INSEE) géocodées via api-adresse.data.gouv.fr — points indicatifs, sans contours. Clic sur un point : résultats 2022 par bureau (présidentielle T1 / législatives T1) et priorité porte-à-porte ; " + Object.keys(BV_STATS).length + " bureaux couverts.";
+    document.getElementById("bvNote").textContent = BUREAUX.length + " bureaux de vote · adresses officielles (REU, INSEE) géocodées via api-adresse.data.gouv.fr — points indicatifs, sans contours. Clic sur un point : résultats 2022 par bureau (présidentielle T1 / législatives T1) et priorité porte-à-porte ; " + Object.keys(BV_STATS).length + " bureaux couverts. Chaque fiche indique aussi les adresses rattachées au bureau (délimitation REU INSEE).";
   }
   if (on) { bvLayer.addTo(map); paintBureaux(); } else if (bvLayer) map.removeLayer(bvLayer);
 }
