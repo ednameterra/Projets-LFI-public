@@ -142,3 +142,8 @@ a { color: var(--accent); }
 .rep-titre { font-size: .75rem; text-transform: uppercase; letter-spacing: .08em; font-weight: 800; color: var(--gris); margin: 0 0 6px; }
 .rep-ligne { font-size: .88rem; margin: 6px 0; }
 .rep-oui { color: var(--accent); }
+
+/* fondus entre pages (transitions.js) */
+body { transition: opacity .3s ease; }
+html.pre body { opacity: 0; }
+html.fade-out body { opacity: 0; transition-duration: .25s; }

@@ -20,6 +20,15 @@ const SERIES = [
       { scrutin: 'VTANR5L17V2685', elu: RANCOULE, situation: 'Dans l’Aude comme ailleurs, des professionnels de santé sont agressés dans l’exercice de leurs fonctions. Le 25 juin 2025, l’Assemblée nationale vote l’ensemble d’une proposition de loi visant à renforcer la sécurité des professionnels de santé. Que vote Julien Rancoule, député de la 3ᵉ circonscription de l’Aude ?' },
       { scrutin: 'VTANR5L17V5829', elu: RANCOULE, situation: 'Julien Rancoule se présente comme « sapeur-pompier volontaire depuis 2010 » (julienrancoule.fr). Le 26 mars 2026, l’Assemblée vote l’ensemble d’une loi sur les missions des personnels de santé des services d’incendie et de secours — le SDIS 11, les pompiers de l’Aude. Il a même déposé un amendement sur ce texte en première lecture. Que vote-t-il en deuxième lecture ?' },
       { scrutin: 'VTANR5L17V9237', elu: JORDAN, situation: 'Une proposition de loi veut créer un parcours de soins intégralement pris en charge par la sécurité sociale (le « 100 % soins ») pour les victimes de violences sexuelles. Le 29 octobre 2026, l’Assemblée vote l’article 1ᵉʳ. Que vote Édouard Jordan, député de la 1ʳᵉ circonscription de l’Aude ?' },
+      { scrutin: 'VTANR5L17V1203', elu: FALCON, situation: 'Le 2 avril 2025, l’Assemblée vote l’ensemble d’un projet de loi portant diverses dispositions d’adaptation au droit de l’Union européenne en matière de santé. Que vote Frédéric Falcon ?' },
+    ],
+  },
+  {
+    id: 'prestations', titre: 'Prestations sociales & pouvoir d’achat', accroche: '« 100 % soins », aides, remboursements…',
+    questions: [
+      { scrutin: 'VTANR5L17V9238', elu: FALCON, situation: 'Le 29 octobre 2026, l’Assemblée vote l’article 2 d’une proposition de loi créant un parcours de soins intégralement pris en charge par la sécurité sociale (le « 100 % soins ») pour les victimes de violences sexuelles. Que vote Frédéric Falcon, député de la 2ᵉ circonscription ?' },
+      { scrutin: 'VTANR5L17V9221', elu: FALCON, situation: 'Le même jour, le sous-amendement n° 61 de M. Bernhardt à l’article 1ᵉʳ de ce texte « 100 % soins » est soumis au vote. Que vote Frédéric Falcon ?' },
+      { scrutin: 'VTANR5L17V9236', elu: FALCON, situation: 'Toujours le 29 octobre 2026, sur le même texte, le sous-amendement n° 90 de M. Bernhardt est soumis au vote. Que vote Frédéric Falcon ?' },
     ],
   },
   {
@@ -43,6 +52,7 @@ const SERIES = [
       { scrutin: 'VTANR5L17V7260', elu: JORDAN, situation: 'Le 2 juin 2026, l’Assemblée vote l’ensemble du projet de loi transposant l’avenant n° 3 au protocole d’accord du 10 novembre 2023 relatif à l’assurance chômage. Que vote Édouard Jordan ?' },
       { scrutin: 'VTANR5L17V6900', elu: RANCOULE, situation: 'Le 26 mai 2026, sur ce même texte sur l’assurance chômage, un amendement de suppression de l’article unique est soumis au vote. Que vote Julien Rancoule ?' },
       { scrutin: 'VTANR5L17V6901', elu: JORDAN, situation: 'Le même jour, l’amendement n° 1 de Mme Godard sur le même texte est soumis au vote. Que vote Édouard Jordan ?' },
+      { scrutin: 'VTANR5L17V7260', elu: FALCON, situation: 'Le 2 juin 2026, même texte sur l’assurance chômage que la première question de cette série — mais cette fois, que vote Frédéric Falcon ?' },
     ],
   },
   {
@@ -57,6 +67,7 @@ const SERIES = [
     id: 'securite', titre: 'Sécurité & justice', accroche: 'Justice des mineurs, crédits sécurité…',
     questions: [
       { scrutin: 'VTANR5L17V1624', elu: FALCON, situation: 'Le 13 mai 2025, l’Assemblée vote l’ensemble d’une proposition de loi visant à renforcer l’autorité de la justice à l’égard des mineurs délinquants et de leurs parents. Que vote Frédéric Falcon ?' },
+      { scrutin: 'VTANR5L17V1623', elu: FALCON, situation: 'Le 13 mai 2025, avant le vote final sur la loi « mineurs délinquants », une motion de rejet préalable (déposée par Mathilde Panot) est soumise au vote. Que vote Frédéric Falcon ?' },
       { scrutin: 'VTANR5L17V804', elu: RANCOULE, situation: 'Le 13 février 2025, sur un texte voisin sur la justice des mineurs, l’amendement n° 44 de M. Terlier après l’article 10 est soumis au vote. Que vote Julien Rancoule ?' },
       { scrutin: '217-2026', elu: PLA, situation: 'Au Sénat, le 3 décembre 2026, dans le projet de loi de finances pour 2027, l’amendement n° II-423 rectifié du groupe socialiste sur les crédits de la mission « Sécurités » est soumis au vote. Que vote Sébastien Pla, sénateur de l’Aude ?' },
     ],
