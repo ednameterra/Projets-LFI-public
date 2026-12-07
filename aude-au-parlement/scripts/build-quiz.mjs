@@ -18,7 +18,7 @@ const SERIES = [
     id: 'sante', titre: 'Santé & soins dans l’Aude', accroche: 'Déserts médicaux, SDIS, parcours de soins à 100 %…',
     questions: [
       { scrutin: 'VTANR5L17V2685', elu: RANCOULE, situation: 'Dans l’Aude comme ailleurs, des professionnels de santé sont agressés dans l’exercice de leurs fonctions. Le 25 juin 2025, l’Assemblée nationale vote l’ensemble d’une proposition de loi visant à renforcer la sécurité des professionnels de santé. Que vote Julien Rancoule, député de la 3ᵉ circonscription de l’Aude ?' },
-      { scrutin: 'VTANR5L17V5829', elu: RANCOULE, situation: 'Les personnels de santé des services d’incendie et de secours — le SDIS 11, les pompiers de l’Aude — réclament des missions clarifiées. Le 26 mars 2026, l’Assemblée vote l’ensemble d’une loi sur ce sujet (Rancoule a même déposé un amendement sur ce texte en première lecture). Que vote-t-il en deuxième lecture ?' },
+      { scrutin: 'VTANR5L17V5829', elu: RANCOULE, situation: 'Julien Rancoule se présente comme « sapeur-pompier volontaire depuis 2010 » (julienrancoule.fr). Le 26 mars 2026, l’Assemblée vote l’ensemble d’une loi sur les missions des personnels de santé des services d’incendie et de secours — le SDIS 11, les pompiers de l’Aude. Il a même déposé un amendement sur ce texte en première lecture. Que vote-t-il en deuxième lecture ?' },
       { scrutin: 'VTANR5L17V9237', elu: JORDAN, situation: 'Une proposition de loi veut créer un parcours de soins intégralement pris en charge par la sécurité sociale (le « 100 % soins ») pour les victimes de violences sexuelles. Le 29 octobre 2026, l’Assemblée vote l’article 1ᵉʳ. Que vote Édouard Jordan, député de la 1ʳᵉ circonscription de l’Aude ?' },
     ],
   },
