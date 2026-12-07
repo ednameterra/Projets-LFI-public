@@ -2304,7 +2304,7 @@ function setZones(on) {
       zonesLayer = L.layerGroup(layers);
       if (zonesOn) zonesLayer.addTo(map);
       const n = document.getElementById("bvNote");
-      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (emprises manuelles a Castelnaudary, enveloppes d'adresses OSM a Carcassonne/Limoux/Quillan, voies rattachées REU ailleurs).";
+      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (emprises manuelles a Castelnaudary, decoupage de Voronoi des adresses/voies rattachées REU sur les 11 autres communes).";
     });
   }
   if (on && zonesLayer) zonesLayer.addTo(map);
