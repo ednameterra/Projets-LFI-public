@@ -2273,6 +2273,7 @@ function setZones(on) {
         const tip = "<b>Bureau " + k.split("_")[1] + "</b>" + (a ? " — " + escapeHtml(a[2]) + " (" + escapeHtml(communeName(k.split("_")[0])) + ")" : "");
         let defs = null, op = 0.16;
         if (z.P) { defs = z.P.map(poly => poly.map(ring => ring.map(pt => pt))); op = 0.7; }
+        else if (z.H) { defs = z.H.map(poly => poly.map(ring => ring.map(pt => pt))); op = 0.7; }
         else if (z.L && z.L.length && window.turf) {
           try {
             const bufs = z.L.map(line => turf.buffer(turf.lineString(line.map(p => [p[1], p[0]])), 14, { units: "meters" })).filter(Boolean);
@@ -2303,7 +2304,7 @@ function setZones(on) {
       zonesLayer = L.layerGroup(layers);
       if (zonesOn) zonesLayer.addTo(map);
       const n = document.getElementById("bvNote");
-      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (enveloppes indicatives des voies rattachées, REU géocodé).";
+      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (emprises manuelles a Castelnaudary, enveloppes d'adresses OSM a Carcassonne/Limoux/Quillan, voies rattachées REU ailleurs).";
     });
   }
   if (on && zonesLayer) zonesLayer.addTo(map);
