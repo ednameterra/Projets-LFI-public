@@ -49,7 +49,8 @@ const dossierTitre = Object.fromEntries((await pool(dossierUids, async uid => {
 }, 8)));
 
 console.log('3/3 — écriture de data/dossiers.js...');
+const tracked = new Set(JSON.parse((await import('node:fs')).readFileSync(join(OUT, 'data.json'), 'utf8')).scrutins.map(x => x.uid));
 const map = {};
-for (const s of scrutins) map[s.uid] = { dossier: dossierTitre[s.dossierRefUid] || '' };
+for (const s of scrutins) if (tracked.has(s.uid)) map[s.uid] = { dossier: dossierTitre[s.dossierRefUid] || '' };
 writeFileSync(join(OUT, 'dossiers.js'), 'window.DOSSIERS = ' + JSON.stringify(map) + ';\n');
 console.log('OK — ' + Object.keys(map).length + ' entrées, ' + dossierUids.filter(u => dossierTitre[u]).length + ' dossiers titrés');

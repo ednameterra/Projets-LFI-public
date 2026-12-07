@@ -72,6 +72,15 @@ const SERIES = [
     ],
   },
   {
+    id: 'revendications', titre: 'Services publics & pouvoir d’achat', accroche: 'audiovisuel public, loyers, prestations… ce que le RN dit défendre — et ses votes réels',
+    questions: [
+      { scrutin: 'VTANR5L17V451', elu: RANCOULE, situation: 'Le 20 novembre 2024, l’Assemblée adopte la loi organique réformant le financement de l’audiovisuel public (fin de la redevance audiovisuelle). Le RN se présente comme le défenseur du service public audiovisuel. Que vote Julien Rancoule ?' },
+      { scrutin: 'VTANR5L17V446', elu: RANCOULE, situation: 'Sur ce même texte sur l’audiovisuel public, l’amendement de rédaction globale n° 5 de M. Boyard est soumis au vote. Que vote Julien Rancoule ?' },
+      { scrutin: 'VTANR5L17V448', elu: FALCON, situation: 'Toujours le 20 novembre 2024, sur la réforme du financement de l’audiovisuel public, l’amendement n° 6 de M. Saintoul après l’article 1ᵉʳ est soumis au vote. Que vote Frédéric Falcon ?' },
+      { scrutin: 'VTANR5L17V2262', elu: FALCON, situation: 'Le 5 juin 2025, l’Assemblée adopte une proposition de loi expérimentant l’encadrement des loyers dans les outre-mer. Le RN se dit défenseur des locataires et du pouvoir d’achat. Que vote Frédéric Falcon ?' },
+    ],
+  },
+  {
     id: 'collectivites', titre: 'Collectivités & territoires', accroche: 'Millefeuille territorial, moyens des communes…',
     questions: [
       { scrutin: 'VTANR5L17V9201', elu: JORDAN, situation: 'Le 29 octobre 2026, l’Assemblée vote l’article 1ᵉʳ d’une proposition de loi rétablissant le droit commun de la prescription acquisitive dans certaines collectivités d’outre-mer. Que vote Édouard Jordan ?' },

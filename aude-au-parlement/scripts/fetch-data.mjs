@@ -116,6 +116,8 @@ const SUJETS = {
   'Écologie & énergie': ['climat', 'énergie', 'environnement', 'biodiversité', 'carburant'],
   'Sécurité & immigration': ['délinquance', 'sécurité', 'immigration', 'asile', 'insécurité'],
   'Collectivités & territoires': ['collectivités', 'dotation', 'DGF', 'outre-mer', 'département'],
+  'Services publics & audiovisuel': ['audiovisuel public', 'service public', 'privatisation', 'fonction publique', 'statut des fonctionnaires', 'hôpital public', 'La Poste', 'SNCF'],
+  'Prix & pouvoir d’achat': ['loyer', 'précarité', 'aides sociales', 'revalorisation', 'pensions', 'alimentation', 'pouvoir d achat', 'prix'],
 };
 const sujetCleByUid = {};
 const vus = new Set(scrutins.map(s => s.uid));
@@ -223,7 +225,7 @@ const { scrutins: scrutinsAll, ...meta } = payload;
 const parts = []; let cur = [], size = 0;
 for (const sc of scrutinsAll) {
   const piece = JSON.stringify(sc);
-  if (size + piece.length > 55000 && cur.length) { parts.push(cur); cur = []; size = 0; }
+  if (size + piece.length > 24000 && cur.length) { parts.push(cur); cur = []; size = 0; }
   cur.push(sc); size += piece.length;
 }
 if (cur.length) parts.push(cur);
