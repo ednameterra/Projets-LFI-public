@@ -302,6 +302,8 @@
   .ag-maphint { font-size: .7rem; color: #666; margin-top: 3px; }
 
   .leaflet-popup-content-wrapper { border-radius: 10px; }
+  .leaflet-div-icon.bvzone-lbl { background: transparent; border: none; }
+  .bvzone-lbl b { background: #4C0297; color: #FFFCF4; border: 1px solid #FFFCF4; border-radius: 4px; padding: 0 4px; font-size: .68rem; line-height: 1.4; }
   .popup-title { font-weight: 700; font-size: 0.95rem; }
   .popup-sub { font-size: 0.78rem; color: #666; margin-top: 2px; }
   .popup-actions { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
@@ -399,6 +401,7 @@
         <summary class="section-title">Lieux de vote</summary>
         <div class="fold-body">
           <button class="ghost" id="bvToggle" style="width:100%">Afficher les lieux de vote</button>
+          <button class="ghost" id="zonesToggle" style="width:100%;margin-top:4px">Afficher les zones des bureaux</button>
           <div id="bvNote" style="margin-top:8px;font-size:.8rem"></div>
           <a class="ghost" style="display:block;text-align:center;margin-top:6px" href="bureaux-de-vote-circo3-2022-2024.pdf" target="_blank" rel="noopener">📄 PDF par bureau (T1/T2 2022 &amp; 2024)</a>
         </div>
@@ -448,7 +451,7 @@
       <li><b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza).</li>
       <li><b>Abstention &amp; votes</b> : « Colorer la carte · abstention » ou « · résultats par parti » colore chaque commune pour l’un des 4 tours des législatives 2022/2024 (source : Ministère de l’Intérieur, data.gouv.fr). En mode votes, un <b>menu de parti</b> permet d’afficher le score de chaque candidat : LFI (NUPES 2022 / NFP 2024, J. Adda--Netter puis P. Andrieu), RN (J. Rancoule), Renaissance, LR (2024), UDI, Divers gauche (2022), Reconquête, ou les <b>réserves de voix LFI</b> (écart T2−T1 en points). Les <b>encadrés par territoire</b> suivent le mode choisi : abstention ou scores (moyennes pondérées).</li>
       <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15. Hors ciblage : communes de moins de 150 hab. et bureaux de moins de 100 inscrits (le porte-à-porte y est peu pertinent). Un PDF récapitulatif par bureau (T1/T2 2022 et 2024) est téléchargeable dans la section « Lieux de vote ».</li>
-      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation). La fiche d’un bureau indique aussi ses <b>adresses rattachées</b> (délimitation officielle REU INSEE) et, pour les 12 communes à plusieurs bureaux (Carcassonne, Castelnaudary, Limoux, Quillan, Montréal, Bram…), la <b>liste des rues avec plages de numéros</b> de chaque bureau — reprise rue par rue en annexe du PDF.</li>
+      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation). La fiche d’un bureau indique aussi ses <b>adresses rattachées</b> (délimitation officielle REU INSEE) et, pour les 12 communes à plusieurs bureaux (Carcassonne, Castelnaudary, Limoux, Quillan, Montréal, Bram…), la <b>liste des rues avec plages de numéros</b> de chaque bureau — reprise rue par rue en annexe du PDF. Le bouton <b>« Afficher les zones des bureaux »</b> dessine de plus l’enveloppe de chaque bureau des 12 communes à plusieurs bureaux (Castelnaudary : emprises réellement tracées à la main ; autres communes : enveloppes indicatives des voies rattachées géocodées, sans contour officiel) ; en mode « priorité porte-à-porte », les zones prennent la couleur de priorité du bureau.</li>
       <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité. Quatre actions de référence (nov. 2026, export de carte) sont semées par défaut chez tout le monde ; si vous en supprimez une chez vous, elle ne réapparaît pas au rechargement.</li>
       <li>Tout est <b>enregistré automatiquement</b> dans votre navigateur. Le bouton <b>« Partager par lien »</b> copie un lien qui montre la carte telle que vous la voyez. Un lien reçu est <b>fusionné</b> avec votre version (confirmation demandée si vous avez déjà des données) : rien n'est perdu. Un lien est un <b>instantané</b> : les modifications faites après sa création n'y figurent pas — la personne doit <b>regénérer un lien</b> (« Partager par lien ») et vous l'envoyer pour que ses nouveautés remontent jusqu'à vous.</li>
     </ol>
@@ -561,8 +564,8 @@ function bvPopupHtml(a) {
     '<div style="font-size:.78rem;margin-top:4px">Chute de participation (abst. lég. − prés.) : <b>' + (d >= 0 ? "+" : "−") + Math.abs(d).toFixed(1).replace(".", ",") + " pt</b>" + (d >= 10 ? " — forte chute" : "") + "<br>Priorité porte-à-porte du bureau : <b>" + (st[4] < 100 ? "hors ciblage (< 100 inscrits)" : bvPrioLvl(sc)) + "</b> (score " + (sc != null ? sc.toFixed(2) : "—") + " / 1)</div>" + bvAdrHtml(a);
 }
 function paintBureaux() {
-  if (!bvLayer) return;
-  bvLayer.eachLayer(m => { m.setStyle({ fillColor: prioMode ? bvPrioColor(m._bvkey) : "#FFFCF4" }); });
+  if (bvLayer) bvLayer.eachLayer(m => { m.setStyle({ fillColor: prioMode ? bvPrioColor(m._bvkey) : "#FFFCF4" }); });
+  if (zonesLayer) zonesLayer.eachLayer(z => { if (z instanceof L.Polygon) z.setStyle({ fillColor: prioMode ? bvPrioColor(z._bvkey) : "#4C0297" }); });
 }
 
 const PALETTE = ["#7b13d6","#f91616","#3885f4","#ed5fb1","#f9c900","#2e9959","#00b8d4","#ff7043","#8bc34a","#e91e8c","#795548","#cddc39","#00897b","#3949ab","#546e7a","#1b5e20"];
@@ -2234,6 +2237,44 @@ function setCantons(on) {
 }
 document.getElementById("cantonsToggle").onclick = () => setCantons(!cantonsOn);
 
+const ZONES_URL = "bureaux-zones.json";
+let zonesOn = false, zonesLayer = null, zonesData = null, zonesPromise = null, bureauxByKey = null;
+function zonesJson() {
+  if (zonesData) return Promise.resolve(zonesData);
+  if (!zonesPromise) zonesPromise = fetch(ZONES_URL).then(r => (r.ok ? r.json() : null)).then(j => { zonesData = j; return j; }).catch(() => { zonesPromise = null; return null; });
+  return zonesPromise;
+}
+function setZones(on) {
+  zonesOn = on;
+  const b = document.getElementById("zonesToggle");
+  if (b) b.textContent = on ? "Masquer les zones des bureaux" : "Afficher les zones des bureaux";
+  if (on && !zonesLayer) {
+    zonesJson().then(j => {
+      if (!j) { const n0 = document.getElementById("bvNote"); if (n0) n0.textContent += " · zones indisponibles."; return; }
+      if (!bureauxByKey) { bureauxByKey = {}; BUREAUX.forEach(a => { bureauxByKey[bvKey(a[0], a[1])] = a; }); }
+      const layers = [];
+      Object.keys(j.z).forEach(k => {
+        const z = j.z[k];
+        const a = bureauxByKey[k];
+        const defs = z.P || [z.p];
+        for (const def of defs) {
+          const poly = L.polygon(def, { pane: "bureaux", color: "#212320", weight: 1.5, fillColor: prioMode ? bvPrioColor(k) : "#4C0297", fillOpacity: 0.16 });
+          poly._bvkey = k;
+          if (a) poly.bindPopup(() => bvPopupHtml(a));
+          poly.bindTooltip("<b>Bureau " + k.split("_")[1] + "</b>" + (a ? " — " + escapeHtml(a[2]) + " (" + escapeHtml(communeName(k.split("_")[0])) + ")" : ""), { direction: "top", offset: [0, -4] });
+          layers.push(poly);
+        }
+        layers.push(L.marker(z.c, { pane: "bureaux", interactive: false, icon: L.divIcon({ className: "bvzone-lbl", html: "<b>" + k.split("_")[1] + "</b>", iconSize: [24, 15], iconAnchor: [12, 8] }) }));
+      });
+      zonesLayer = L.layerGroup(layers);
+      if (zonesOn) zonesLayer.addTo(map);
+      const n = document.getElementById("bvNote");
+      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (enveloppes indicatives des voies rattachées, REU géocodé).";
+    });
+  }
+  if (on && zonesLayer) zonesLayer.addTo(map);
+  else if (zonesLayer) map.removeLayer(zonesLayer);
+}
 let bvOn = false, bvLayer = null;
 function setBureaux(on) {
   bvOn = on;
@@ -2254,6 +2295,7 @@ function setBureaux(on) {
   if (on) { bvLayer.addTo(map); paintBureaux(); } else if (bvLayer) map.removeLayer(bvLayer);
 }
 document.getElementById("bvToggle").onclick = () => setBureaux(!bvOn);
+document.getElementById("zonesToggle").onclick = () => setZones(!zonesOn);
 (function buildCantonsList() {
   const el = document.getElementById("cantonsList");
   if (!el) return;
