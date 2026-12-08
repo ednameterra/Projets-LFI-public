@@ -302,8 +302,6 @@
   .ag-maphint { font-size: .7rem; color: #666; margin-top: 3px; }
 
   .leaflet-popup-content-wrapper { border-radius: 10px; }
-  .leaflet-div-icon.bvzone-lbl { background: transparent; border: none; }
-  .bvzone-lbl b { background: #4C0297; color: #FFFCF4; border: 1px solid #FFFCF4; border-radius: 4px; padding: 0 4px; font-size: .68rem; line-height: 1.4; }
   .popup-title { font-weight: 700; font-size: 0.95rem; }
   .popup-sub { font-size: 0.78rem; color: #666; margin-top: 2px; }
   .popup-actions { margin-top: 8px; display: flex; flex-direction: column; gap: 5px; }
@@ -406,14 +404,7 @@
         <summary class="section-title">Lieux de vote</summary>
         <div class="fold-body">
           <button class="ghost" id="bvToggle" style="width:100%">Afficher les lieux de vote</button>
-          <button class="ghost" id="zonesToggle" style="width:100%;margin-top:4px">Afficher les zones des bureaux</button>
           <div id="bvNote" style="margin-top:6px;font-size:.8rem"></div>
-          <div id="zonesOpWrap" style="margin-top:6px;display:none;align-items:center;gap:6px;font-size:.75rem">
-            <span style="white-space:nowrap">Opacité des zones</span>
-            <input type="range" id="zonesOp" min="15" max="85" value="60" style="flex:1">
-            <span id="zonesOpVal">60%</span>
-          </div>
-          <select id="comCarte" style="width:100%;margin-top:6px"><option value="">Carte d'une commune à plusieurs bureaux…</option><option value="__all">Toutes les communes (zones)</option></select>
           <button class="ghost" id="printCarte" style="width:100%;margin-top:4px">🖨 Imprimer la carte (Ctrl+P)</button>
           <a class="ghost" style="display:block;text-align:center;margin-top:6px" href="bureaux-de-vote-circo3-2022-2024.pdf" target="_blank" rel="noopener">📄 PDF par bureau (T1/T2 2022 &amp; 2024)</a>
         </div>
@@ -463,7 +454,7 @@
       <li><b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza).</li>
       <li><b>Abstention &amp; votes</b> : « Colorer la carte · abstention » ou « · résultats par parti » colore chaque commune pour l’un des 4 tours des législatives 2022/2024 (source : Ministère de l’Intérieur, data.gouv.fr). En mode votes, un <b>menu de parti</b> permet d’afficher le score de chaque candidat : LFI (NUPES 2022 / NFP 2024, J. Adda--Netter puis P. Andrieu), RN (J. Rancoule), Renaissance, LR (2024), UDI, Divers gauche (2022), Reconquête, ou les <b>réserves de voix LFI</b> (écart T2−T1 en points). Les <b>encadrés par territoire</b> suivent le mode choisi : abstention ou scores (moyennes pondérées).</li>
       <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15. Hors ciblage : communes de moins de 150 hab. et bureaux de moins de 100 inscrits (le porte-à-porte y est peu pertinent). Un PDF récapitulatif par bureau (T1/T2 2022 et 2024) est téléchargeable dans la section « Lieux de vote ».</li>
-      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation). La fiche d’un bureau indique aussi ses <b>adresses rattachées</b> (délimitation officielle REU INSEE) et, pour les 12 communes à plusieurs bureaux (Carcassonne, Castelnaudary, Limoux, Quillan, Montréal, Bram…), la <b>liste des rues avec plages de numéros</b> de chaque bureau — reprise rue par rue en annexe du PDF. Le bouton <b>« Afficher les zones des bureaux »</b> dessine de plus l’enveloppe de chaque bureau des 12 communes à plusieurs bureaux (Castelnaudary : emprises tracées à la main ; autres communes : découpage de Voronoi des adresses/voies rattachées REU sur toute la commune — pas de contour officiel. Chaque bureau a sa propre couleur ; gris = hors ciblage. Un fond de rues OSM semi-transparent est superposé pour lire les noms de voies dans chaque zone ; le curseur « Opacité des zones » (15 à 85 %) règle la transparence des aplats colorés ; le menu déroulant « Carte d'une commune à plusieurs bureaux » zoome sur la commune choisie et n'affiche que ses zones ; le bouton « Imprimer la carte » (ou Ctrl+P) imprime la carte seule en pleine page) ; en mode « priorité porte-à-porte », les zones prennent la couleur de priorité du bureau.</li>
+      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation). La fiche d’un bureau indique aussi ses <b>adresses rattachées</b> (délimitation officielle REU INSEE) et, pour les 12 communes à plusieurs bureaux (Carcassonne, Castelnaudary, Limoux, Quillan, Montréal, Bram…), la <b>liste des rues avec plages de numéros</b> de chaque bureau — reprise rue par rue en annexe du PDF.</li>
       <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité. Quatre actions de référence (nov. 2026, export de carte) sont semées par défaut chez tout le monde ; si vous en supprimez une chez vous, elle ne réapparaît pas au rechargement.</li>
       <li>Tout est <b>enregistré automatiquement</b> dans votre navigateur. Le bouton <b>« Partager par lien »</b> copie un lien qui montre la carte telle que vous la voyez. Un lien reçu est <b>fusionné</b> avec votre version (confirmation demandée si vous avez déjà des données) : rien n'est perdu. Un lien est un <b>instantané</b> : les modifications faites après sa création n'y figurent pas — la personne doit <b>regénérer un lien</b> (« Partager par lien ») et vous l'envoyer pour que ses nouveautés remontent jusqu'à vous.</li>
     </ol>
@@ -578,10 +569,6 @@ function bvPopupHtml(a) {
 }
 function paintBureaux() {
   if (bvLayer) bvLayer.eachLayer(m => { m.setStyle({ fillColor: prioMode ? bvPrioColor(m._bvkey) : "#FFFCF4" }); });
-  if (zonesLayer) zonesLayer.eachLayer(z => {
-    if (z instanceof L.Polygon) z.setStyle({ fillColor: prioMode ? bvPrioColor(z._bvkey) : (bureauColMap[z._bvkey] || "#4C0297") });
-    else if (z instanceof L.Polyline) z.setStyle({ color: prioMode ? bvPrioColor(z._bvkey) : "#D1271C" });
-  });
 }
 
 const PALETTE = ["#7b13d6","#f91616","#3885f4","#ed5fb1","#f9c900","#2e9959","#00b8d4","#ff7043","#8bc34a","#e91e8c","#795548","#cddc39","#00897b","#3949ab","#546e7a","#1b5e20"];
@@ -2253,95 +2240,6 @@ function setCantons(on) {
 }
 document.getElementById("cantonsToggle").onclick = () => setCantons(!cantonsOn);
 
-const ZONES_URL = "bureaux-zones.json";
-let zonesOn = false, zonesLayer = null, zonesRuesLayer = null, zonesOpacity = 0.6, zonesData = null, zonesPromise = null, bureauxByKey = null, bureauColMap = {};
-function zonesJson(force) {
-  if (!force && zonesData) return Promise.resolve(zonesData);
-  if (!force && zonesPromise) return zonesPromise;
-  zonesPromise = fetch(ZONES_URL + (force ? "?v=" + Date.now() : "")).then(r => (r.ok ? r.json() : null)).then(j => { if (j) zonesData = j; return j; }).catch(() => { zonesPromise = null; return null; });
-  return zonesPromise;
-}
-function setZones(on) {
-  zonesOn = on;
-  if (!map.getPane("zonesRues")) { const pn = map.createPane("zonesRues"); if (pn && pn.style) pn.style.zIndex = 460; }
-  if (!map.getPane("bvLabels")) { const pn2 = map.createPane("bvLabels"); if (pn2 && pn2.style) pn2.style.zIndex = 470; }
-  const b = document.getElementById("zonesToggle");
-  if (b) b.textContent = on ? "Masquer les zones des bureaux" : "Afficher les zones des bureaux";
-  const zw = document.getElementById("zonesOpWrap");
-  if (zw) zw.style.display = on ? "flex" : "none";
-  if (on && !zonesLayer) {
-    zonesJson(true).then(j => {
-      if (!j) { const n0 = document.getElementById("bvNote"); if (n0) n0.textContent += " · zones indisponibles."; return; }
-      if (!bureauxByKey) { bureauxByKey = {}; BUREAUX.forEach(a => { bureauxByKey[bvKey(a[0], a[1])] = a; }); }
-      const byComZ = {};
-      Object.keys(j.z).forEach(k => { const c = k.split("_")[0]; (byComZ[c] = byComZ[c] || []).push(k); });
-      bureauColMap = {};
-      for (const c of Object.keys(byComZ)) {
-        byComZ[c].sort((a, b) => (+a.split("_")[1]) - (+b.split("_")[1])).forEach((k, i) => {
-          const st = BV_STATS[k];
-          bureauColMap[k] = (st && st[4] < 100) ? "#8a8a86" : "hsl(" + Math.round((i * 137.508) % 360) + ", 70%, 48%)";
-        });
-      }
-      const layers = [];
-      Object.keys(j.z).forEach(k => {
-        const z = j.z[k];
-        const a = bureauxByKey[k];
-        const col = prioMode ? bvPrioColor(k) : (bureauColMap[k] || "#4C0297");
-        const tip = "<b>Bureau " + k.split("_")[1] + "</b>" + (a ? " — " + escapeHtml(a[2]) + " (" + escapeHtml(communeName(k.split("_")[0])) + ")" : "");
-        let defs = null, op = zonesOpacity, geomTurf = null;
-        if (z.P) { defs = z.P.map(poly => poly.map(ring => ring.map(pt => pt))); op = zonesOpacity; }
-        else if (z.H) { defs = z.H.map(poly => poly.map(ring => ring.map(pt => pt))); op = zonesOpacity; }
-        else if (z.L && z.L.length && window.turf) {
-          try {
-            const bufs = z.L.map(line => turf.buffer(turf.lineString(line.map(p => [p[1], p[0]])), 14, { units: "meters" })).filter(Boolean);
-            let u = bufs.length === 1 ? bufs[0] : turf.union(turf.featureCollection(bufs));
-            try { u = turf.simplify(u, { tolerance: 0.00008, highQuality: false, mutate: true }); u = turf.truncate(u, { precision: 5 }); } catch (e2) {}
-            const coords = u.geometry.type === "Polygon" ? [u.geometry.coordinates] : u.geometry.coordinates;
-            defs = coords.map(poly => poly.map(ring => ring.map(pt => [pt[1], pt[0]])));
-            op = zonesOpacity;
-          } catch (e) { defs = null; }
-        }
-        if (!defs) defs = z.P || (z.p ? [z.p] : []);
-        for (const def of defs) {
-          const poly = L.polygon(def, { pane: "bureaux", color: "#212320", weight: 1.2, fillColor: col, fillOpacity: op });
-          poly._bvkey = k;
-          if (a) poly.bindPopup(() => bvPopupHtml(a));
-          poly.bindTooltip(tip, { direction: "top", offset: [0, -4] });
-          layers.push(poly);
-        }
-        if (!z.P && z.L && z.L.length && !window.turf) {
-          const line = L.polyline(z.L, { pane: "bureaux", color: prioMode ? bvPrioColor(k) : "#D1271C", weight: 13, opacity: 0.5, lineCap: "round", lineJoin: "round" });
-          line._bvkey = k;
-          if (a) line.bindPopup(() => bvPopupHtml(a));
-          line.bindTooltip(tip, { direction: "top", offset: [0, -4] });
-          layers.push(line);
-        }
-        const mk = L.marker(z.c, { pane: "bvLabels", interactive: false, icon: L.divIcon({ className: "bvzone-lbl", html: "<b>" + k.split("_")[1] + "</b>", iconSize: [24, 15], iconAnchor: [12, 8] }) });
-        mk._bvkey = k;
-        layers.push(mk);
-      });
-      zonesLayer = L.layerGroup(layers);
-      if (zonesOn) zonesLayer.addTo(map);
-      applyZonesFilter();
-      if (zonesOn && !zonesComFilter) {
-        let bb = null;
-        for (const k2 of Object.keys(j.z)) {
-          const pts = j.z[k2].P ? j.z[k2].P.flat(2) : (j.z[k2].H ? j.z[k2].H.flat(2) : (j.z[k2].p || [j.z[k2].c]));
-          for (const p of pts) { const la = p[0], lo = p[1]; if (!bb) bb = [la, lo, la, lo]; else { bb[0] = Math.min(bb[0], la); bb[1] = Math.min(bb[1], lo); bb[2] = Math.max(bb[2], la); bb[3] = Math.max(bb[3], lo); } }
-        }
-        if (bb) map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: [40, 40], maxZoom: 13 });
-      }
-      const n = document.getElementById("bvNote");
-      if (n) n.textContent += " · zones affichées: " + Object.keys(j.z).length + " bureaux (" + layers.length + " couches), 12 communes multi-bureaux — emprises manuelles a Castelnaudary, decoupage de Voronoi des adresses/voies REU ailleurs ; fond de rues OSM superposé.";
-    });
-  }
-  if (on && zonesLayer) zonesLayer.addTo(map);
-  else if (zonesLayer) map.removeLayer(zonesLayer);
-  if (on) {
-    if (!zonesRuesLayer) zonesRuesLayer = L.tileLayer("https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap France", pane: "zonesRues", opacity: 0.65, interactive: false });
-    zonesRuesLayer.addTo(map);
-  } else if (zonesRuesLayer) map.removeLayer(zonesRuesLayer);
-}
 let bvOn = false, bvLayer = null;
 function setBureaux(on) {
   bvOn = on;
@@ -2362,45 +2260,9 @@ function setBureaux(on) {
   if (on) { bvLayer.addTo(map); paintBureaux(); } else if (bvLayer) map.removeLayer(bvLayer);
 }
 document.getElementById("bvToggle").onclick = () => setBureaux(!bvOn);
-document.getElementById("zonesToggle").onclick = () => setZones(!zonesOn);
 window.addEventListener("unhandledrejection", (e) => { const n = document.getElementById("bvNote"); if (n) n.textContent += " · ERREUR: " + (e.reason && e.reason.message ? e.reason.message : e.reason); });
-let zonesComFilter = null;
-function applyZonesFilter() {
-  if (!zonesLayer) return;
-  zonesLayer.eachLayer(z => {
-    if (!z._bvkey) return;
-    const inC = !zonesComFilter || z._bvkey.split("_")[0] === zonesComFilter;
-    if (inC) { if (!map.hasLayer(z)) z.addTo(map); } else if (map.hasLayer(z)) map.removeLayer(z);
-  });
-}
-(function initComCarte() {
-  const sel = document.getElementById("comCarte");
-  if (!sel) return;
-  const counts = {};
-  BUREAUX.forEach(a => { counts[a[0]] = (counts[a[0]] || 0) + 1; });
-  Object.keys(counts).filter(c => counts[c] > 1).sort((a, b) => communeName(a).localeCompare(communeName(b))).forEach(c => {
-    const o = document.createElement("option");
-    o.value = c; o.textContent = communeName(c) + " (" + counts[c] + " bureaux)";
-    sel.appendChild(o);
-  });
-  sel.onchange = () => {
-    const c = sel.value;
-    zonesComFilter = (c && c !== "__all") ? c : null;
-    if (c && !zonesOn) setZones(true);
-    zonesJson().then(() => {
-      applyZonesFilter();
-      if (zonesComFilter && layers[zonesComFilter]) map.fitBounds(layers[zonesComFilter].getBounds(), { padding: [30, 30], maxZoom: 16 });
-    });
-  };
-  const pb = document.getElementById("printCarte");
-  if (pb) pb.onclick = () => { map.invalidateSize(); setTimeout(() => window.print(), 80); };
-})();
-const zonesOpEl = document.getElementById("zonesOp");
-if (zonesOpEl) zonesOpEl.oninput = () => {
-  zonesOpacity = (+zonesOpEl.value) / 100;
-  const zv = document.getElementById("zonesOpVal"); if (zv) zv.textContent = zonesOpEl.value + "%";
-  if (zonesLayer) zonesLayer.eachLayer(z => { if (z instanceof L.Polygon) z.setStyle({ fillOpacity: zonesOpacity }); });
-};
+const printBtn = document.getElementById("printCarte");
+if (printBtn) printBtn.onclick = () => { map.invalidateSize(); setTimeout(() => window.print(), 80); };
 (function buildCantonsList() {
   const el = document.getElementById("cantonsList");
   if (!el) return;
