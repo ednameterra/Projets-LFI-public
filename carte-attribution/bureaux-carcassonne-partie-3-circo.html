@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Zones des bureaux de vote — Carcassonne (partie 3ᵉ circo) (3e circo de l'Aude)</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+:root{--violet:#4C0297;--creme:#FFFCF4;--charbon:#212320;--rouge:#D1271C;}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--creme);color:var(--charbon)}
+header{background:var(--violet);color:var(--creme);padding:8px 14px;display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+header h1{font-size:1rem;margin:0;font-weight:700}
+header .sub{font-size:.75rem;opacity:.92}
+header a{color:var(--creme);font-size:.78rem}
+#printBtn{margin-left:auto;background:var(--creme);color:var(--violet);border:none;border-radius:4px;padding:4px 10px;font-size:.78rem;cursor:pointer;font-weight:700}
+#err{color:var(--rouge);font-size:.78rem;padding:4px 14px;display:none;background:#fff}
+#wrap{display:flex;height:calc(100vh - 46px)}
+#map{flex:1}
+#side{width:280px;overflow:auto;background:#fff;border-left:1px solid #e2ddd2;padding:10px;font-size:.78rem}
+#side h2{font-size:.88rem;margin:0 0 6px;color:var(--violet)}
+.bv{display:flex;gap:6px;align-items:flex-start;margin:6px 0}
+.bv .sw{width:12px;height:12px;border:1px solid var(--charbon);flex:none;margin-top:2px}
+.bv b{font-size:.8rem}
+.bv .p{opacity:.85}
+@media (max-width:760px){#wrap{flex-direction:column;height:auto}#map{height:62vh}#side{width:auto;border-left:none;border-top:1px solid #e2ddd2}}
+@media print{header,#side,#err{display:none!important}#wrap{display:block!important;height:auto!important}#map{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important}}
+.leaflet-popup-content{font-size:.78rem;line-height:1.45}
+.leaflet-popup-content b{color:var(--violet)}
+</style>
+</head>
+<body>
+<header>
+  <h1>Zones des bureaux de vote — Carcassonne (partie 3ᵉ circo)</h1>
+  <span class="sub">8 bureaux · 3ᵉ circo de l'Aude · LFI</span>
+  <a href="bureaux-communes.html">🗺 toutes les communes</a>
+  <a href="index.html">← carte d'attribution</a>
+  <button id="printBtn">🖨 Imprimer</button>
+</header>
+<div id="err"></div>
+<div id="wrap">
+  <div id="map"></div>
+  <div id="side"><h2>Bureaux de Carcassonne (partie 3ᵉ circo)</h2><div id="legend"></div>
+  <p style="opacity:.75;margin-top:10px">Zone : découpage Voronoï des adresses OpenStreetMap et voies rattachées REU sur la commune (pas de contour officiel des bureaux). Clic sur une zone : lieu de vote, adresse, inscrits, abstention, score LFI 2022, chute de participation, priorité porte-à-porte. Résultats : Ministère de l'Intérieur (data.gouv.fr).</p></div>
+</div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const FICHIER = "zones-communes/11069-carcassonne-partie-3-circo.geojson";
+const map = L.map("map").setView([43.2, 2.2], 10);
+L.tileLayer("https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap France" }).addTo(map);
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function popupHtml(p){
+  return "<b>" + esc(p.nom) + "</b><br>" +
+    (p.lieu ? "Lieu de vote : " + esc(p.lieu) + "<br>" : "") +
+    (p.adresse ? esc(p.adresse) + "<br>" : "") +
+    (p.inscrits!=null ? "Inscrits : <b>" + esc(p.inscrits) + "</b><br>" : "") +
+    (p.abstention_pres22_T1!=null ? "Abstention prés. 2022 T1 : " + esc(p.abstention_pres22_T1) + " %<br>" : "") +
+    (p.score_LFI_leg22_T1!=null ? "Score LFI leg. 2022 T1 : <b>" + esc(p.score_LFI_leg22_T1) + " %</b><br>" : "") +
+    (p.chute_participation!=null ? "Chute de participation : " + (p.chute_participation>=0?"+":"") + esc(Math.round(p.chute_participation*10)/10) + " pt<br>" : "") +
+    (p.priorite ? "Priorité porte-à-porte : <b>" + esc(p.priorite) + "</b>" + (p.score_priorite!=null ? " (score " + esc(p.score_priorite) + ")" : "") : "");
+}
+fetch(FICHIER).then(r => { if(!r.ok) throw new Error("HTTP "+r.status); return r.json(); }).then(gj => {
+  const layer = L.geoJSON(gj, {
+    style: f => ({ color: "#212320", weight: 1.5, fillColor: (f.properties && f.properties.couleur) || "#4C0297", fillOpacity: 0.55 }),
+    onEachFeature: (f, l) => l.bindPopup(popupHtml(f.properties || {}))
+  }).addTo(map);
+  map.fitBounds(layer.getBounds(), { padding: [24, 24] });
+  const lg = document.getElementById("legend");
+  gj.features.forEach(f => {
+    const p = f.properties || {};
+    const d = document.createElement("div"); d.className = "bv";
+    d.innerHTML = '<span class="sw" style="background:' + esc(p.couleur||"#4C0297") + '"></span><span><b>' + esc(p.nom) + "</b><br>" +
+      (p.lieu ? esc(p.lieu) + "<br>" : "") +
+      '<span class="p">priorité : ' + esc(p.priorite||"") + (p.score_priorite!=null ? " · score " + esc(p.score_priorite) : "") + "</span></span>";
+    lg.appendChild(d);
+  });
+}).catch(e => { const el = document.getElementById("err"); el.style.display="block"; el.textContent = "Impossible de charger " + FICHIER + " : " + e.message; });
+document.getElementById("printBtn").onclick = () => { map.invalidateSize(); setTimeout(() => window.print(), 80); };
+</script>
+</body>
+</html>

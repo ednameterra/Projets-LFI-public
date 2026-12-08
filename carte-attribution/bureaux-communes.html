@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Zones des bureaux de vote par commune — 3e circo de l'Aude (LFI)</title>
+<style>
+:root{--violet:#4C0297;--creme:#FFFCF4;--charbon:#212320;}
+body{margin:0;font-family:"Segoe UI",Arial,sans-serif;background:var(--creme);color:var(--charbon)}
+header{background:var(--violet);color:var(--creme);padding:14px 18px}
+header h1{font-size:1.15rem;margin:0 0 4px;font-weight:900}
+header p{margin:0;font-size:.82rem;opacity:.92}
+header a{color:var(--creme)}
+main{max-width:760px;margin:18px auto;padding:0 14px}
+ul{list-style:none;padding:0}
+li{margin:8px 0}
+li a{display:block;background:#fff;border:1px solid #e2ddd2;border-left:6px solid var(--violet);border-radius:6px;padding:10px 14px;text-decoration:none;color:var(--charbon);font-weight:700}
+li a:hover{background:#f4efe6}
+li a small{display:block;font-weight:400;opacity:.8;margin-top:2px}
+.note{font-size:.78rem;opacity:.8;margin-top:16px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Zones des bureaux de vote par commune</h1>
+  <p>3ᵉ circonscription de l'Aude — 12 communes à plusieurs bureaux de vote · <a href="index.html">← retour à la carte d'attribution</a></p>
+</header>
+<main>
+<p>Une page par commune : la carte zoome sur la commune, chaque bureau a sa couleur, et un clic sur une zone ouvre la fiche (lieu de vote, adresse, inscrits, abstention, score LFI 2022, chute de participation, priorité porte-à-porte). Bouton 🖨 pour imprimer en pleine page.</p>
+<ul>
+  <li><a href="bureaux-bram.html">Bram (2 bureaux)<small>zones des bureaux de vote — bureaux-bram.html</small></a></li>
+  <li><a href="bureaux-carcassonne-partie-3-circo.html">Carcassonne (partie 3ᵉ circo) (8 bureaux)<small>zones des bureaux de vote — bureaux-carcassonne-partie-3-circo.html</small></a></li>
+  <li><a href="bureaux-castelnaudary.html">Castelnaudary (7 bureaux)<small>zones des bureaux de vote — bureaux-castelnaudary.html</small></a></li>
+  <li><a href="bureaux-val-de-lambronne.html">Val de Lambronne (2 bureaux)<small>zones des bureaux de vote — bureaux-val-de-lambronne.html</small></a></li>
+  <li><a href="bureaux-cuxac-cabardes.html">Cuxac-Cabardès (2 bureaux)<small>zones des bureaux de vote — bureaux-cuxac-cabardes.html</small></a></li>
+  <li><a href="bureaux-esperaza.html">Espéraza (2 bureaux)<small>zones des bureaux de vote — bureaux-esperaza.html</small></a></li>
+  <li><a href="bureaux-val-du-faby.html">Val-du-Faby (2 bureaux)<small>zones des bureaux de vote — bureaux-val-du-faby.html</small></a></li>
+  <li><a href="bureaux-limoux.html">Limoux (6 bureaux)<small>zones des bureaux de vote — bureaux-limoux.html</small></a></li>
+  <li><a href="bureaux-val-de-dagne.html">Val-de-Dagne (2 bureaux)<small>zones des bureaux de vote — bureaux-val-de-dagne.html</small></a></li>
+  <li><a href="bureaux-montreal.html">Montréal (2 bureaux)<small>zones des bureaux de vote — bureaux-montreal.html</small></a></li>
+  <li><a href="bureaux-pezens.html">Pezens (2 bureaux)<small>zones des bureaux de vote — bureaux-pezens.html</small></a></li>
+  <li><a href="bureaux-quillan.html">Quillan (4 bureaux)<small>zones des bureaux de vote — bureaux-quillan.html</small></a></li>
+</ul>
+<p class="note">Zones : emprises tracées à la main pour Castelnaudary (Google My Maps de la mairie) ; pour les 11 autres communes, découpage automatique (Voronoï) des adresses OpenStreetMap et des voies rattachées (plages de numéros officielles REU INSEE) sur toute la commune — pas de contour officiel des bureaux. Résultats : Ministère de l'Intérieur (data.gouv.fr), agrégés par bureau de vote. Fichiers source : <code>zones-communes/*.geojson</code> (importables aussi dans uMap).</p>
+</main>
+</body>
+</html>
