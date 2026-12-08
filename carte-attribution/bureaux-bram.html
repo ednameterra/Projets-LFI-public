@@ -66,6 +66,9 @@ function popupHtml(p){
     (p.inscrits!=null ? "Inscrits : <b>" + esc(p.inscrits) + "</b><br>" : "") +
     (p.abstention_pres22_T1!=null ? "Abstention prés. 2022 T1 : " + esc(p.abstention_pres22_T1) + " %<br>" : "") +
     (p.score_LFI_leg22_T1!=null ? "Score LFI leg. 2022 T1 : <b>" + esc(p.score_LFI_leg22_T1) + " %</b><br>" : "") +
+    (p.abst_l24_t1!=null ? "Abstention leg. 2024 T1 : " + esc(p.abst_l24_t1) + " %" : "") +
+    (p.score_LFI_l24_t1!=null ? " — score NFP 2024 T1 : <b>" + esc(p.score_LFI_l24_t1) + " %</b><br>" : "<br>") +
+    (p.abst_l24_t2!=null && p.score_LFI_l24_t2!=null ? "Lég. 2024 T2 : abstention " + esc(p.abst_l24_t2) + " %, NFP " + esc(p.score_LFI_l24_t2) + " %<br>" : "") +
     (p.chute_participation!=null ? "Chute de participation : " + (p.chute_participation>=0?"+":"") + esc(Math.round(p.chute_participation*10)/10) + " pt<br>" : "") +
     (p.priorite ? "Priorité porte-à-porte : <b>" + esc(p.priorite) + "</b>" + (p.score_priorite!=null ? " (score " + esc(p.score_priorite) + ")" : "") : "");
 }
