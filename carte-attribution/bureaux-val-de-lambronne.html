@@ -23,7 +23,6 @@ header a{color:var(--creme);font-size:.78rem}
 .bv .sw{width:12px;height:12px;border:1px solid var(--charbon);flex:none;margin-top:2px}
 .bv b{font-size:.8rem}
 .bv .p{opacity:.85}
-.rue-lbl{background:rgba(255,255,255,.88);color:var(--charbon);font-size:10px;line-height:1.2;padding:0 3px;border-radius:3px;white-space:nowrap;transform:translate(-50%,-50%);border:1px solid rgba(33,35,32,.25)}
 @media (max-width:760px){#wrap{flex-direction:column;height:auto}#map{height:62vh}#side{width:auto;border-left:none;border-top:1px solid #e2ddd2}}
 @media print{header,#side,#err{display:none!important}#wrap{display:block!important;height:auto!important}#map{position:fixed!important;inset:0!important;left:0!important;top:0!important;width:100vw!important;height:100vh!important}}
 .leaflet-popup-content{font-size:.78rem;line-height:1.45}
@@ -42,12 +41,11 @@ header a{color:var(--creme);font-size:.78rem}
 <div id="wrap">
   <div id="map"></div>
   <div id="side"><h2>Bureaux de Val de Lambronne</h2><div id="legend"></div>
-  <p style="opacity:.75;margin-top:10px">Zone : découpage Voronoï des adresses OpenStreetMap et voies rattachées REU sur la commune (pas de contour officiel des bureaux). Rues OpenStreetMap superposées avec leurs noms. Clic sur une zone : lieu de vote, adresse, inscrits, abstention, score LFI 2022, chute de participation, priorité porte-à-porte. Résultats : Ministère de l'Intérieur (data.gouv.fr).</p></div>
+  <p style="opacity:.75;margin-top:10px">Zone : découpage Voronoï des adresses OpenStreetMap et voies rattachées REU sur la commune (pas de contour officiel des bureaux). Le fond OpenStreetMap affiche les rues et leurs noms. Clic sur une zone : lieu de vote, adresse, inscrits, abstention, score LFI 2022, chute de participation, priorité porte-à-porte. Résultats : Ministère de l'Intérieur (data.gouv.fr).</p></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
 const FICHIER = "zones-communes/11080-val-de-lambronne.geojson";
-const RUES = "zones-communes/rues-11080.geojson";
 const map = L.map("map").setView([43.2, 2.2], 10);
 const TILES = [
   "https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png",
@@ -68,39 +66,12 @@ function popupHtml(p){
     (p.chute_participation!=null ? "Chute de participation : " + (p.chute_participation>=0?"+":"") + esc(Math.round(p.chute_participation*10)/10) + " pt<br>" : "") +
     (p.priorite ? "Priorité porte-à-porte : <b>" + esc(p.priorite) + "</b>" + (p.score_priorite!=null ? " (score " + esc(p.score_priorite) + ")" : "") : "");
 }
-function drawRues(rues){
-  const paneR = map.createPane("rues"); paneR.style.zIndex = 650; paneR.style.pointerEvents = "none";
-  const paneL = map.createPane("ruesLbl"); paneL.style.zIndex = 660; paneL.style.pointerEvents = "none";
-  L.geoJSON(rues, { pane: "rues", style: () => ({ color: "#212320", weight: 2, opacity: 0.9 }) }).addTo(map);
-  const lbls = rues.features.filter(f => f.properties && f.properties.nom && f.geometry && f.geometry.coordinates)
-    .map(f => ({ nom: f.properties.nom, coords: f.geometry.coordinates, marker: null }));
-  function majLbls(){
-    lbls.forEach(r => {
-      const pts = r.coords.map(c => map.latLngToContainerPoint([c[1], c[0]]));
-      let total = 0; const lens = [];
-      for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i+1].x - pts[i].x, pts[i+1].y - pts[i].y); lens.push(l); total += l; }
-      const show = total >= 36;
-      if (show && !r.marker) {
-        let acc = 0, mi = 0;
-        for (let i = 0; i < lens.length; i++) { if (acc + lens[i] >= total / 2) { mi = i; break; } acc += lens[i]; }
-        const mid = r.coords[mi + 1] ? [(r.coords[mi][0] + r.coords[mi+1][0]) / 2, (r.coords[mi][1] + r.coords[mi+1][1]) / 2] : r.coords[mi];
-        r.marker = L.marker([mid[1], mid[0]], { pane: "ruesLbl", interactive: false, icon: L.divIcon({ className: "rue-lbl", html: esc(r.nom), iconSize: null }) }).addTo(map);
-      } else if (!show && r.marker) { map.removeLayer(r.marker); r.marker = null; }
-    });
-  }
-  map.on("zoomend", () => setTimeout(majLbls, 60));
-  majLbls();
-}
-Promise.all([
-  fetch(FICHIER).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
-  fetch(RUES).then(r => (r.ok ? r.json() : null)).catch(() => null)
-]).then(([gj, rues]) => {
+fetch(FICHIER).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(gj => {
   const layer = L.geoJSON(gj, {
     style: f => ({ color: "#212320", weight: 1.5, fillColor: (f.properties && f.properties.couleur) || "#4C0297", fillOpacity: 0.5 }),
     onEachFeature: (f, l) => l.bindPopup(popupHtml(f.properties || {}))
   }).addTo(map);
   map.fitBounds(layer.getBounds(), { padding: [24, 24] });
-  if (rues) setTimeout(() => drawRues(rues), 250);
   const lg = document.getElementById("legend");
   gj.features.forEach(f => {
     const p = f.properties || {};
