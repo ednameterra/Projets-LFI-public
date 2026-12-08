@@ -451,7 +451,7 @@
       <li><b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza).</li>
       <li><b>Abstention &amp; votes</b> : « Colorer la carte · abstention » ou « · résultats par parti » colore chaque commune pour l’un des 4 tours des législatives 2022/2024 (source : Ministère de l’Intérieur, data.gouv.fr). En mode votes, un <b>menu de parti</b> permet d’afficher le score de chaque candidat : LFI (NUPES 2022 / NFP 2024, J. Adda--Netter puis P. Andrieu), RN (J. Rancoule), Renaissance, LR (2024), UDI, Divers gauche (2022), Reconquête, ou les <b>réserves de voix LFI</b> (écart T2−T1 en points). Les <b>encadrés par territoire</b> suivent le mode choisi : abstention ou scores (moyennes pondérées).</li>
       <li><b>Priorité porte-à-porte</b> : le 3ᵉ bouton de la section « Abstention &amp; votes » croise <b>fort score LFI</b> (T1 2024) et <b>forte chute de participation</b> entre la présidentielle 2022 (T1) et les législatives 2024 (T1) : plus la commune est rouge, plus elle est à cibler en porte-à-porte ; le panneau affiche le top 15. Hors ciblage : communes de moins de 150 hab. et bureaux de moins de 100 inscrits (le porte-à-porte y est peu pertinent). Un PDF récapitulatif par bureau (T1/T2 2022 et 2024) est téléchargeable dans la section « Lieux de vote ».</li>
-      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation). La fiche d’un bureau indique aussi ses <b>adresses rattachées</b> (délimitation officielle REU INSEE) et, pour les 12 communes à plusieurs bureaux (Carcassonne, Castelnaudary, Limoux, Quillan, Montréal, Bram…), la <b>liste des rues avec plages de numéros</b> de chaque bureau — reprise rue par rue en annexe du PDF. Le bouton <b>« Afficher les zones des bureaux »</b> dessine de plus l’enveloppe de chaque bureau des 12 communes à plusieurs bureaux (Castelnaudary : emprises tracées à la main ; autres communes : rues OpenStreetMap recoupées avec les plages de numéros officielles REU, épaissies en polygones — pas de contour officiel. Chaque bureau a sa propre couleur ; gris = hors ciblage) ; en mode « priorité porte-à-porte », les zones prennent la couleur de priorité du bureau.</li>
+      <li><b>Lieux de vote</b> : « Afficher les lieux de vote » (section « Lieux de vote ») place un point par bureau de vote de la 3ᵉ circo ; au survol : lieu, n° de bureau, adresse (répertoire électoral unique INSEE, géocodage api-adresse.data.gouv.fr). Pas de contours de bureaux, seulement les adresses. Carcassonne : seuls les bureaux situés dans la partie 3ᵉ circo sont affichés. Au clic sur un point : fiche par bureau (inscrits, abstention, exprimés, score LFI — Mélenchon à la présidentielle 2022 T1, NUP aux législatives 2022 T1 — et chute de participation entre les deux scrutins, source Ministère de l’Intérieur). En mode « priorité porte-à-porte », les points sont colorés selon la priorité du bureau (fort score LFI + forte chute de participation). La fiche d’un bureau indique aussi ses <b>adresses rattachées</b> (délimitation officielle REU INSEE) et, pour les 12 communes à plusieurs bureaux (Carcassonne, Castelnaudary, Limoux, Quillan, Montréal, Bram…), la <b>liste des rues avec plages de numéros</b> de chaque bureau — reprise rue par rue en annexe du PDF. Le bouton <b>« Afficher les zones des bureaux »</b> dessine de plus l’enveloppe de chaque bureau des 12 communes à plusieurs bureaux (Castelnaudary : emprises tracées à la main ; autres communes : découpage de Voronoi des adresses/voies rattachées REU sur toute la commune — pas de contour officiel. Chaque bureau a sa propre couleur ; gris = hors ciblage. Un fond de rues OSM semi-transparent est superposé pour lire les noms de voies dans chaque zone) ; en mode « priorité porte-à-porte », les zones prennent la couleur de priorité du bureau.</li>
       <li>L'<b>agenda</b> (panneau de gauche) liste vos actions par date : titre, heure, lieu et groupement. Elles sont incluses dans le lien de partage et l'export JSON ; rien n'apparaît sur la carte pour en garder la lisibilité. Quatre actions de référence (nov. 2026, export de carte) sont semées par défaut chez tout le monde ; si vous en supprimez une chez vous, elle ne réapparaît pas au rechargement.</li>
       <li>Tout est <b>enregistré automatiquement</b> dans votre navigateur. Le bouton <b>« Partager par lien »</b> copie un lien qui montre la carte telle que vous la voyez. Un lien reçu est <b>fusionné</b> avec votre version (confirmation demandée si vous avez déjà des données) : rien n'est perdu. Un lien est un <b>instantané</b> : les modifications faites après sa création n'y figurent pas — la personne doit <b>regénérer un lien</b> (« Partager par lien ») et vous l'envoyer pour que ses nouveautés remontent jusqu'à vous.</li>
     </ol>
@@ -2242,7 +2242,7 @@ function setCantons(on) {
 document.getElementById("cantonsToggle").onclick = () => setCantons(!cantonsOn);
 
 const ZONES_URL = "bureaux-zones.json";
-let zonesOn = false, zonesLayer = null, zonesData = null, zonesPromise = null, bureauxByKey = null, bureauColMap = {};
+let zonesOn = false, zonesLayer = null, zonesRuesLayer = null, zonesData = null, zonesPromise = null, bureauxByKey = null, bureauColMap = {};
 function zonesJson() {
   if (zonesData) return Promise.resolve(zonesData);
   if (!zonesPromise) zonesPromise = fetch(ZONES_URL).then(r => (r.ok ? r.json() : null)).then(j => { zonesData = j; return j; }).catch(() => { zonesPromise = null; return null; });
@@ -2250,6 +2250,8 @@ function zonesJson() {
 }
 function setZones(on) {
   zonesOn = on;
+  if (!map.getPane("zonesRues")) { const pn = map.createPane("zonesRues"); if (pn && pn.style) pn.style.zIndex = 460; }
+  if (!map.getPane("bvLabels")) { const pn2 = map.createPane("bvLabels"); if (pn2 && pn2.style) pn2.style.zIndex = 470; }
   const b = document.getElementById("zonesToggle");
   if (b) b.textContent = on ? "Masquer les zones des bureaux" : "Afficher les zones des bureaux";
   if (on && !zonesLayer) {
@@ -2299,16 +2301,20 @@ function setZones(on) {
           line.bindTooltip(tip, { direction: "top", offset: [0, -4] });
           layers.push(line);
         }
-        layers.push(L.marker(z.c, { pane: "bureaux", interactive: false, icon: L.divIcon({ className: "bvzone-lbl", html: "<b>" + k.split("_")[1] + "</b>", iconSize: [24, 15], iconAnchor: [12, 8] }) }));
+        layers.push(L.marker(z.c, { pane: "bvLabels", interactive: false, icon: L.divIcon({ className: "bvzone-lbl", html: "<b>" + k.split("_")[1] + "</b>", iconSize: [24, 15], iconAnchor: [12, 8] }) }));
       });
       zonesLayer = L.layerGroup(layers);
       if (zonesOn) zonesLayer.addTo(map);
       const n = document.getElementById("bvNote");
-      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (emprises manuelles a Castelnaudary, decoupage de Voronoi des adresses/voies rattachées REU sur les 11 autres communes).";
+      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (emprises manuelles a Castelnaudary, decoupage de Voronoi des adresses/voies rattachées REU sur les 11 autres communes ; fond de rues OSM superposé en semi-transparence pour lire les noms de voies).";
     });
   }
   if (on && zonesLayer) zonesLayer.addTo(map);
   else if (zonesLayer) map.removeLayer(zonesLayer);
+  if (on) {
+    if (!zonesRuesLayer) zonesRuesLayer = L.tileLayer("https://tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png", { maxZoom: 19, attribution: "&copy; OpenStreetMap France", pane: "zonesRues", opacity: 0.5, interactive: false });
+    zonesRuesLayer.addTo(map);
+  } else if (zonesRuesLayer) map.removeLayer(zonesRuesLayer);
 }
 let bvOn = false, bvLayer = null;
 function setBureaux(on) {
