@@ -407,6 +407,7 @@
         <div class="fold-body">
           <button class="ghost" id="bvToggle" style="width:100%">Afficher les lieux de vote</button>
           <button class="ghost" id="zonesToggle" style="width:100%;margin-top:4px">Afficher les zones des bureaux</button>
+          <div id="bvNote" style="margin-top:6px;font-size:.8rem"></div>
           <div id="zonesOpWrap" style="margin-top:6px;display:none;align-items:center;gap:6px;font-size:.75rem">
             <span style="white-space:nowrap">Opacité des zones</span>
             <input type="range" id="zonesOp" min="15" max="85" value="60" style="flex:1">
@@ -414,7 +415,6 @@
           </div>
           <select id="comCarte" style="width:100%;margin-top:6px"><option value="">Carte d'une commune à plusieurs bureaux…</option><option value="__all">Toutes les communes (zones)</option></select>
           <button class="ghost" id="printCarte" style="width:100%;margin-top:4px">🖨 Imprimer la carte (Ctrl+P)</button>
-          <div id="bvNote" style="margin-top:8px;font-size:.8rem"></div>
           <a class="ghost" style="display:block;text-align:center;margin-top:6px" href="bureaux-de-vote-circo3-2022-2024.pdf" target="_blank" rel="noopener">📄 PDF par bureau (T1/T2 2022 &amp; 2024)</a>
         </div>
       </details>
@@ -2255,9 +2255,10 @@ document.getElementById("cantonsToggle").onclick = () => setCantons(!cantonsOn);
 
 const ZONES_URL = "bureaux-zones.json";
 let zonesOn = false, zonesLayer = null, zonesRuesLayer = null, zonesOpacity = 0.6, zonesData = null, zonesPromise = null, bureauxByKey = null, bureauColMap = {};
-function zonesJson() {
-  if (zonesData) return Promise.resolve(zonesData);
-  if (!zonesPromise) zonesPromise = fetch(ZONES_URL).then(r => (r.ok ? r.json() : null)).then(j => { zonesData = j; return j; }).catch(() => { zonesPromise = null; return null; });
+function zonesJson(force) {
+  if (!force && zonesData) return Promise.resolve(zonesData);
+  if (!force && zonesPromise) return zonesPromise;
+  zonesPromise = fetch(ZONES_URL + (force ? "?v=" + Date.now() : "")).then(r => (r.ok ? r.json() : null)).then(j => { if (j) zonesData = j; return j; }).catch(() => { zonesPromise = null; return null; });
   return zonesPromise;
 }
 function setZones(on) {
@@ -2269,7 +2270,7 @@ function setZones(on) {
   const zw = document.getElementById("zonesOpWrap");
   if (zw) zw.style.display = on ? "flex" : "none";
   if (on && !zonesLayer) {
-    zonesJson().then(j => {
+    zonesJson(true).then(j => {
       if (!j) { const n0 = document.getElementById("bvNote"); if (n0) n0.textContent += " · zones indisponibles."; return; }
       if (!bureauxByKey) { bureauxByKey = {}; BUREAUX.forEach(a => { bureauxByKey[bvKey(a[0], a[1])] = a; }); }
       const byComZ = {};
@@ -2331,7 +2332,7 @@ function setZones(on) {
         if (bb) map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: [40, 40], maxZoom: 13 });
       }
       const n = document.getElementById("bvNote");
-      if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (emprises manuelles a Castelnaudary, decoupage de Voronoi des adresses/voies rattachées REU sur les 11 autres communes ; fond de rues OSM superposé en semi-transparence pour lire les noms de voies).";
+      if (n) n.textContent += " · zones affichées: " + Object.keys(j.z).length + " bureaux (" + layers.length + " couches), 12 communes multi-bureaux — emprises manuelles a Castelnaudary, decoupage de Voronoi des adresses/voies REU ailleurs ; fond de rues OSM superposé.";
     });
   }
   if (on && zonesLayer) zonesLayer.addTo(map);
