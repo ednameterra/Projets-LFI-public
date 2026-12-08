@@ -115,6 +115,12 @@
   }
   button.ghost { background: transparent; color: #FFFCF4; font-weight: 400; border: 1px solid rgba(255,252,244,.5); }
   button.ghost:hover { background: rgba(255,252,244,.12); }
+  a { font-family: inherit; }
+  a.ghost { display: block; text-align: center; margin-top: 6px; padding: 7px 13px; font-size: 0.82rem; border-radius: 8px; border: 1px solid rgba(255,252,244,.5); background: transparent; color: #FFFCF4; text-decoration: none; font-weight: 400; }
+  a.ghost:hover { background: rgba(255,252,244,.12); color: #FFFFFF; }
+  #sidebar a:not(.ghost) { color: #FFFCF4; text-decoration: none; border-bottom: 1px dotted rgba(255,252,244,.6); }
+  #sidebar a:not(.ghost):hover { color: #FFFFFF; border-bottom-style: solid; }
+  .leaflet-popup a, #helpOverlay a, .leaflet-tooltip a { color: #4C0297; }
   button:hover { filter: brightness(1.1); }
 
   #stats { font-size: 0.78rem; color: #d9c7f2; line-height: 1.7; }
