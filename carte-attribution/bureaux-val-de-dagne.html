@@ -72,18 +72,24 @@ function drawRues(rues){
   const paneR = map.createPane("rues"); paneR.style.zIndex = 650; paneR.style.pointerEvents = "none";
   const paneL = map.createPane("ruesLbl"); paneL.style.zIndex = 660; paneL.style.pointerEvents = "none";
   L.geoJSON(rues, { pane: "rues", style: () => ({ color: "#212320", weight: 2, opacity: 0.9 }) }).addTo(map);
-  rues.features.forEach(f => {
-    if (!f.properties || !f.properties.nom || !f.geometry) return;
-    const coords = f.geometry.coordinates;
-    const pts = coords.map(c => map.latLngToContainerPoint([c[1], c[0]]));
-    let total = 0; const lens = [];
-    for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i+1].x - pts[i].x, pts[i+1].y - pts[i].y); lens.push(l); total += l; }
-    if (total < 36) return;
-    let acc = 0, mi = 0;
-    for (let i = 0; i < lens.length; i++) { if (acc + lens[i] >= total / 2) { mi = i; break; } acc += lens[i]; }
-    const mid = coords[mi + 1] ? [(coords[mi][0] + coords[mi+1][0]) / 2, (coords[mi][1] + coords[mi+1][1]) / 2] : coords[mi];
-    L.marker([mid[1], mid[0]], { pane: "ruesLbl", interactive: false, icon: L.divIcon({ className: "rue-lbl", html: esc(f.properties.nom), iconSize: null }) }).addTo(map);
-  });
+  const lbls = rues.features.filter(f => f.properties && f.properties.nom && f.geometry && f.geometry.coordinates)
+    .map(f => ({ nom: f.properties.nom, coords: f.geometry.coordinates, marker: null }));
+  function majLbls(){
+    lbls.forEach(r => {
+      const pts = r.coords.map(c => map.latLngToContainerPoint([c[1], c[0]]));
+      let total = 0; const lens = [];
+      for (let i = 0; i < pts.length - 1; i++) { const l = Math.hypot(pts[i+1].x - pts[i].x, pts[i+1].y - pts[i].y); lens.push(l); total += l; }
+      const show = total >= 36;
+      if (show && !r.marker) {
+        let acc = 0, mi = 0;
+        for (let i = 0; i < lens.length; i++) { if (acc + lens[i] >= total / 2) { mi = i; break; } acc += lens[i]; }
+        const mid = r.coords[mi + 1] ? [(r.coords[mi][0] + r.coords[mi+1][0]) / 2, (r.coords[mi][1] + r.coords[mi+1][1]) / 2] : r.coords[mi];
+        r.marker = L.marker([mid[1], mid[0]], { pane: "ruesLbl", interactive: false, icon: L.divIcon({ className: "rue-lbl", html: esc(r.nom), iconSize: null }) }).addTo(map);
+      } else if (!show && r.marker) { map.removeLayer(r.marker); r.marker = null; }
+    });
+  }
+  map.on("zoomend", () => setTimeout(majLbls, 60));
+  majLbls();
 }
 Promise.all([
   fetch(FICHIER).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }),
