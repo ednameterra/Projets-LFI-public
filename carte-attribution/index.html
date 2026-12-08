@@ -319,6 +319,11 @@
     #sidebar { width: 100%; height: 46%; order: 2; }
     #map { height: 54%; order: 1; }
   }
+@media print {
+  #sidebar, #status, #hoverInfo { display: none !important; }
+  #app { display: block !important; height: 100vh !important; }
+  #map { position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100vw !important; height: 100vh !important; flex: none !important; }
+}
 </style>
 </head>
 <body>
@@ -404,9 +409,11 @@
           <button class="ghost" id="zonesToggle" style="width:100%;margin-top:4px">Afficher les zones des bureaux</button>
           <div id="zonesOpWrap" style="margin-top:6px;display:none;align-items:center;gap:6px;font-size:.75rem">
             <span style="white-space:nowrap">Opacité des zones</span>
-            <input type="range" id="zonesOp" min="15" max="85" value="45" style="flex:1">
-            <span id="zonesOpVal">45%</span>
+            <input type="range" id="zonesOp" min="15" max="85" value="60" style="flex:1">
+            <span id="zonesOpVal">60%</span>
           </div>
+          <select id="comCarte" style="width:100%;margin-top:6px"><option value="">Carte d'une commune à plusieurs bureaux…</option><option value="__all">Toutes les communes (zones)</option></select>
+          <button class="ghost" id="printCarte" style="width:100%;margin-top:4px">🖨 Imprimer la carte (Ctrl+P)</button>
           <div id="bvNote" style="margin-top:8px;font-size:.8rem"></div>
           <a class="ghost" style="display:block;text-align:center;margin-top:6px" href="bureaux-de-vote-circo3-2022-2024.pdf" target="_blank" rel="noopener">📄 PDF par bureau (T1/T2 2022 &amp; 2024)</a>
         </div>
@@ -2247,7 +2254,7 @@ function setCantons(on) {
 document.getElementById("cantonsToggle").onclick = () => setCantons(!cantonsOn);
 
 const ZONES_URL = "bureaux-zones.json";
-let zonesOn = false, zonesLayer = null, zonesRuesLayer = null, zonesOpacity = 0.45, zonesData = null, zonesPromise = null, bureauxByKey = null, bureauColMap = {};
+let zonesOn = false, zonesLayer = null, zonesRuesLayer = null, zonesOpacity = 0.6, zonesData = null, zonesPromise = null, bureauxByKey = null, bureauColMap = {};
 function zonesJson() {
   if (zonesData) return Promise.resolve(zonesData);
   if (!zonesPromise) zonesPromise = fetch(ZONES_URL).then(r => (r.ok ? r.json() : null)).then(j => { zonesData = j; return j; }).catch(() => { zonesPromise = null; return null; });
@@ -2308,10 +2315,21 @@ function setZones(on) {
           line.bindTooltip(tip, { direction: "top", offset: [0, -4] });
           layers.push(line);
         }
-        layers.push(L.marker(z.c, { pane: "bvLabels", interactive: false, icon: L.divIcon({ className: "bvzone-lbl", html: "<b>" + k.split("_")[1] + "</b>", iconSize: [24, 15], iconAnchor: [12, 8] }) }));
+        const mk = L.marker(z.c, { pane: "bvLabels", interactive: false, icon: L.divIcon({ className: "bvzone-lbl", html: "<b>" + k.split("_")[1] + "</b>", iconSize: [24, 15], iconAnchor: [12, 8] }) });
+        mk._bvkey = k;
+        layers.push(mk);
       });
       zonesLayer = L.layerGroup(layers);
       if (zonesOn) zonesLayer.addTo(map);
+      applyZonesFilter();
+      if (zonesOn && !zonesComFilter) {
+        let bb = null;
+        for (const k2 of Object.keys(j.z)) {
+          const pts = j.z[k2].P ? j.z[k2].P.flat(2) : (j.z[k2].H ? j.z[k2].H.flat(2) : (j.z[k2].p || [j.z[k2].c]));
+          for (const p of pts) { const la = p[0], lo = p[1]; if (!bb) bb = [la, lo, la, lo]; else { bb[0] = Math.min(bb[0], la); bb[1] = Math.min(bb[1], lo); bb[2] = Math.max(bb[2], la); bb[3] = Math.max(bb[3], lo); } }
+        }
+        if (bb) map.fitBounds([[bb[0], bb[1]], [bb[2], bb[3]]], { padding: [40, 40], maxZoom: 13 });
+      }
       const n = document.getElementById("bvNote");
       if (n) n.textContent += " · zones: " + Object.keys(j.z).length + " bureaux, 12 communes (emprises manuelles a Castelnaudary, decoupage de Voronoi des adresses/voies rattachées REU sur les 11 autres communes ; fond de rues OSM superposé en semi-transparence pour lire les noms de voies).";
     });
@@ -2344,6 +2362,38 @@ function setBureaux(on) {
 }
 document.getElementById("bvToggle").onclick = () => setBureaux(!bvOn);
 document.getElementById("zonesToggle").onclick = () => setZones(!zonesOn);
+window.addEventListener("unhandledrejection", (e) => { const n = document.getElementById("bvNote"); if (n) n.textContent += " · ERREUR: " + (e.reason && e.reason.message ? e.reason.message : e.reason); });
+let zonesComFilter = null;
+function applyZonesFilter() {
+  if (!zonesLayer) return;
+  zonesLayer.eachLayer(z => {
+    if (!z._bvkey) return;
+    const inC = !zonesComFilter || z._bvkey.split("_")[0] === zonesComFilter;
+    if (inC) { if (!map.hasLayer(z)) z.addTo(map); } else if (map.hasLayer(z)) map.removeLayer(z);
+  });
+}
+(function initComCarte() {
+  const sel = document.getElementById("comCarte");
+  if (!sel) return;
+  const counts = {};
+  BUREAUX.forEach(a => { counts[a[0]] = (counts[a[0]] || 0) + 1; });
+  Object.keys(counts).filter(c => counts[c] > 1).sort((a, b) => communeName(a).localeCompare(communeName(b))).forEach(c => {
+    const o = document.createElement("option");
+    o.value = c; o.textContent = communeName(c) + " (" + counts[c] + " bureaux)";
+    sel.appendChild(o);
+  });
+  sel.onchange = () => {
+    const c = sel.value;
+    zonesComFilter = (c && c !== "__all") ? c : null;
+    if (c && !zonesOn) setZones(true);
+    zonesJson().then(() => {
+      applyZonesFilter();
+      if (zonesComFilter && layers[zonesComFilter]) map.fitBounds(layers[zonesComFilter].getBounds(), { padding: [30, 30], maxZoom: 16 });
+    });
+  };
+  const pb = document.getElementById("printCarte");
+  if (pb) pb.onclick = () => { map.invalidateSize(); setTimeout(() => window.print(), 80); };
+})();
 const zonesOpEl = document.getElementById("zonesOp");
 if (zonesOpEl) zonesOpEl.oninput = () => {
   zonesOpacity = (+zonesOpEl.value) / 100;
