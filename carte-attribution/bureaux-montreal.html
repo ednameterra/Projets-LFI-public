@@ -41,11 +41,11 @@ header a{color:var(--creme);font-size:.78rem}
 <div id="wrap">
   <div id="map"></div>
   <div id="side"><h2>Bureaux de Montréal</h2><div id="legend"></div>
-  <p style="opacity:.75;margin-top:10px">Zone : découpage Voronoï des adresses OpenStreetMap et voies rattachées REU sur la commune (pas de contour officiel des bureaux). Le fond OpenStreetMap affiche les rues et leurs noms. Clic sur une zone : lieu de vote, adresse, inscrits, abstention, score LFI 2022, chute de participation, priorité porte-à-porte. Résultats : Ministère de l'Intérieur (data.gouv.fr).</p></div>
+  <p style="opacity:.75;margin-top:10px">Zone : découpage Voronoï des adresses REU géolocalisées (table-adresses-reu, data.gouv.fr) sur la commune (pas de contour officiel des bureaux). Le fond OpenStreetMap affiche les rues et leurs noms. Clic sur une zone : lieu de vote, adresse, inscrits, abstention, score LFI 2022, chute de participation, priorité porte-à-porte. Résultats : Ministère de l'Intérieur (data.gouv.fr).</p></div>
 </div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
-const FICHIER = "zones-communes/11254-montreal.geojson";
+const FICHIER = "zones-communes/11254-montreal.geojson?v=9457d92299";
 const map = L.map("map").setView([43.2, 2.2], 10);
 window.addEventListener("resize", () => map.invalidateSize());
 setTimeout(() => map.invalidateSize(), 250);
