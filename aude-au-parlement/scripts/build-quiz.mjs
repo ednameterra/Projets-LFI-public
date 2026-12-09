@@ -141,7 +141,8 @@ const SENAT = { id: 'senat', titre: 'Sénat — Pla & Faucon-Méjean (référenc
 const groupes = new Map();
 for (const serie of SERIES) for (const q of serie.questions) {
   const e = elusByUid.get(q.elu);
-  const meta = e && e.chambre === 'AN' ? PAR_ELU[q.elu] : SENAT;
+  if (!e || e.chambre !== 'AN') continue; // sénateurs exclus du quizz
+  const meta = PAR_ELU[q.elu];
   if (!meta) continue;
   if (!groupes.has(meta.id)) groupes.set(meta.id, { ...meta, questions: [] });
   groupes.get(meta.id).questions.push(q);
