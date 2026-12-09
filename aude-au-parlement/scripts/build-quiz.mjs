@@ -131,16 +131,31 @@ for (const serie of SERIES) {
   serie.questions.sort((a, b) => impact(b) - impact(a));
 }
 
-const out = {
-  generatedAt: D.generatedAt,
-  series: SERIES.map(serie => ({
-    id: serie.id, titre: serie.titre, accroche: serie.accroche,
-    questions: serie.questions.map(q => ({ scrutin: q.scrutin, elu: q.elu, situation: q.situation, impact: impact(q) })),
-  })),
+// Regroupement par élu : une série par député RN (tous sujets mélangés) + une série Sénat (référence)
+const PAR_ELU = {
+  PA793246: { id: 'falcon', titre: 'Frédéric Falcon — RN, 2ᵉ circonscription', accroche: 'Tous sujets mélangés : ses votes réels, mis en regard de sa posture politique.' },
+  PA793254: { id: 'rancoule', titre: 'Julien Rancoule — RN, 3ᵉ circonscription', accroche: 'Sapeur-pompier volontaire, défenseur affiché des territoires et des services publics : tous ses votes, sujets mélangés.' },
+  PA840745: { id: 'jordan', titre: 'Édouard Jordan — RN, 1ʳᵉ circonscription', accroche: 'Tous sujets mélangés : ses votes réels, mis en regard de sa posture politique.' },
 };
+const SENAT = { id: 'senat', titre: 'Sénat — Pla & Faucon-Méjean (référence)', accroche: 'Les sénateurs de l’Aude, pour comparer.' };
+const groupes = new Map();
+for (const serie of SERIES) for (const q of serie.questions) {
+  const e = elusByUid.get(q.elu);
+  const meta = e && e.chambre === 'AN' ? PAR_ELU[q.elu] : SENAT;
+  if (!meta) continue;
+  if (!groupes.has(meta.id)) groupes.set(meta.id, { ...meta, questions: [] });
+  groupes.get(meta.id).questions.push(q);
+}
+const seriesParElu = [...groupes.values()].map(g => ({
+  ...g,
+  questions: g.questions
+    .sort((a, b) => impact(b) - impact(a))
+    .map(q => ({ scrutin: q.scrutin, elu: q.elu, situation: q.situation, impact: impact(q) })),
+}));
+const out = { generatedAt: D.generatedAt, series: seriesParElu };
 
 mkdirSync(join(root, 'data'), { recursive: true });
 writeFileSync(join(root, 'data', 'quiz-data.js'), 'window.QUIZ = ' + JSON.stringify(out) + ';\n');
-const total = SERIES.reduce((n, s) => n + s.questions.length, 0);
-console.log(`quiz-data.js écrit : ${SERIES.length} séries, ${total} questions, ${warnings} avertissements`);
+const total = out.series.reduce((n, s) => n + s.questions.length, 0);
+console.log(`quiz-data.js écrit : ${out.series.length} séries (par élu), ${total} questions, ${warnings} avertissements`);
 for (const s of out.series) console.log('  ' + s.id + ' : ' + s.questions.map(q => q.impact).join(','));
