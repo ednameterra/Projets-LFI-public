@@ -129,6 +129,8 @@ h2 { font-family: 'Fraunces', Georgia, serif; font-weight: 800; font-size: 1.6re
 .situation { font-size: 1.05rem; line-height: 1.6; margin: 6px 0 14px; }
 .scrutin-box { background: var(--papier); border: 1px dashed var(--bord); border-radius: 10px; padding: 10px 14px; font-size: .88rem; color: var(--gris); margin-bottom: 14px; }
 .scrutin-box .sujet-objet { color: var(--encre); margin: 6px 0 0; font-weight: 600; }
+.amdt-detail { margin: 8px 0 0; font-size: .85rem; color: var(--encre); background: #eef3ff; border-left: 3px solid var(--accent); padding: 6px 10px; border-radius: 0 8px 8px 0; }
+.contexte { margin: 8px 0 0; font-size: .82rem; color: var(--gris); font-style: italic; }
 .q-vote { font-size: 1.05rem; margin: 0 0 12px; }
 .reponses { display: flex; flex-wrap: wrap; gap: 10px; }
 .reponse { font-family: 'Fraunces', Georgia, serif; background: var(--encre); }

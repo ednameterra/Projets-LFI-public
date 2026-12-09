@@ -126,7 +126,10 @@ function renderQuestion() {
     '<div class="question-carte">' +
     '<p class="situation">' + q.situation + '</p>' +
     '<div class="scrutin-box"><span class="sujet-date">' + fmtDate(s.date) + ' · ' + chambre + '</span>' +
-    '<p class="sujet-objet">' + (s.objet || '') + '</p></div>' +
+    '<p class="sujet-objet">' + (s.objet || '') + '</p>' +
+    (q.detail ? '<p class="amdt-detail"><strong>Ce que prévoit l’amendement :</strong> ' + q.detail + '</p>' : '') +
+    (q.contexte ? '<p class="contexte"><strong>' + q.contexte.split(' — ')[0] + '</strong> — ' + q.contexte.split(' — ').slice(1).join(' — ') + '</p>' : '') +
+    '</div>' +
     '<p class="q-vote">Que vote <strong>' + e.prenom + ' ' + e.nom + '</strong> (' + e.groupe + ')&nbsp;?</p>' +
     '<div class="reponses">' + ['pour', 'contre', 'abstention', 'absent'].map(v =>
       '<button class="btn reponse" data-vote="' + v + '">' + VOTE_LABEL[v] + '</button>').join('') + '</div>' +
@@ -151,7 +154,7 @@ function repondre(choix) {
     if (b.dataset.vote === reel) b.classList.add('bonne');
     else if (b.dataset.vote === choix) b.classList.add('mauvaise');
   });
-  const autres = D.elus.filter(x => x.uid !== e.uid).map(x => {
+  const autres = D.elus.filter(x => x.uid !== e.uid && x.chambre === 'AN').map(x => {
     const v = voteOf(s, x.uid);
     return '<span class="groupe-pos"><strong>' + x.nom + '</strong>&nbsp;: <span class="chip ' + v + '">' + VOTE_LABEL[v] + '</span></span>';
   }).join(' ');
