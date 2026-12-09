@@ -5,7 +5,7 @@ if (!D) { document.body.innerHTML = '<p style="padding:40px">Données introuvabl
 const $ = sel => document.querySelector(sel);
 const fmtDate = iso => new Date(iso).toLocaleDateString('fr-FR', { day: '2-digit', month: '2-digit', year: 'numeric' });
 let chambre = 'AN';
-const elusOf = () => chambre === 'all' ? D.elus : D.elus.filter(e => e.chambre === chambre);
+const elusOf = () => D.elus.filter(e => e.chambre === 'AN'); // site centré députés (législatives) : sénateurs exclus
 
 $('#date-gen').textContent = fmtDate(D.generatedAt);
 $('#sources').textContent = D.sources.join(' ; ');
