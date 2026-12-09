@@ -134,6 +134,41 @@ for (const [theme, keywords] of Object.entries(SUJETS)) {
 }
 console.log('   total scrutins suivis: ' + scrutins.length);
 
+console.log('3c/6 — scrutins cibles explicites (posture vs votes des députés RN)...');
+// uids de scrutins repérés manuellement (posture publique vs vote réel)
+const CIBLES = [
+  'VTANR5L17V1607', // 07/05/2025 — ensemble PPL Garot « lutter contre les déserts médicaux »
+  'VTANR5L17V1605', // 07/05/2025 — article 3 (régulation de l'installation des médecins)
+  'VTANR5L17V844',  // 19/02/2025 — ensemble PJL souveraineté alimentaire et agricole
+  'VTANR5L17V8427', // 20/07/2026 — ensemble loi d'urgence agricole
+  'VTANR5L17V6528', // 12/05/2026 — article 1er PPL accélérer les énergies renouvelables
+  'VTANR5L17V6530', // 12/05/2026 — article 2 PPL EnR
+  'VTANR5L17V8280', // 15/07/2026 — ensemble PPL aide à mourir (lecture définitive)
+  'VTANR5L17V918',  // 06/03/2025 — ensemble PPL vignes non cultivées
+  'VTANR5L17V10315', // 03/12/2026 — ensemble PPL panier alimentaire à prix coûtant
+  'VTANR5L17V10291', // 03/12/2026 — amendement n° 3 de M. Jordan (panier alimentaire)
+];
+const CIBLES_THEMES = {
+  'VTANR5L17V1607': 'Santé & médicaments', 'VTANR5L17V1605': 'Santé & médicaments',
+  'VTANR5L17V844': 'Agriculture & accords commerciaux', 'VTANR5L17V8427': 'Agriculture & accords commerciaux',
+  'VTANR5L17V6528': 'Écologie & énergie', 'VTANR5L17V6530': 'Écologie & énergie',
+  'VTANR5L17V8280': 'Santé & médicaments', 'VTANR5L17V918': 'Agriculture & accords commerciaux',
+  'VTANR5L17V10315': 'Prix & pouvoir d’achat', 'VTANR5L17V10291': 'Prix & pouvoir d’achat',
+};
+for (const uid of CIBLES) {
+  if (vus.has(uid)) continue;
+  try {
+    const j = await get('/scrutins/' + uid);
+    const row = Array.isArray(j.data) ? j.data[0] : ((j.data && j.data.uid) ? j.data : (j.uid ? j : null));
+    if (row) {
+      if (CIBLES_THEMES[uid]) sujetCleByUid[uid] = CIBLES_THEMES[uid];
+      scrutins.push(row); vus.add(uid);
+      console.log('   cible ' + uid + ' ajoutée (' + (row.dateScrutin || '').slice(0, 10) + ')');
+    }
+  } catch (e) { console.warn('   cible ' + uid + ' en échec: ' + e.message); }
+  await new Promise(r => setTimeout(r, 120));
+}
+
 
 console.log('4/6 — votes individuels + positions des groupes...');
 const audeUids = new Set(elus.map(e => e.uid));
