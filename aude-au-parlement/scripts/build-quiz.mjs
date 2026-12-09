@@ -39,7 +39,6 @@ const SERIES = [
   {
     id: 'ecole', titre: 'École & petites communes rurales', accroche: 'Regroupements d’écoles, fermetures de classes…',
     questions: [
-      { scrutin: 'VTANR5L17V6076', elu: RANCOULE, situation: 'Des écoles rurales de l’Aude pourraient être regroupées au niveau intercommunal. Le 9 avril 2026, l’Assemblée vote l’ensemble d’une loi encadrant ces regroupements pédagogiques pour garantir l’égalité d’accès à l’école en milieu rural. Que vote Julien Rancoule ?' },
       { scrutin: 'VTANR5L17V5435', elu: FALCON, situation: 'Faut-il instaurer un enseignement d’éducation à l’alimentation obligatoire à l’école ? Le 16 février 2026, l’Assemblée vote l’ensemble d’une proposition de loi d’expérimentation en ce sens. Que vote Frédéric Falcon ?' },
       { scrutin: 'VTANR5L17V6070', elu: RANCOULE, situation: 'Le 9 avril 2026, sur le même texte sur les regroupements scolaires en milieu rural, l’amendement n° 1 de M. Proença à l’article 1ᵉʳ est soumis au vote. Que vote Julien Rancoule ?' },
     ],
@@ -80,14 +79,43 @@ const SERIES = [
     ],
   },
   {
+    questions: [
+      { scrutin: 'VTANR5L17V1607', elu: RANCOULE, situation: 'Rancoule fait de la lutte contre les déserts médicaux un axe de son action à Quillan et Carcassonne. Le 7 mai 2025, l’Assemblée vote l’ensemble de la loi « Garot » contre les déserts médicaux (adoptée 99 voix contre 9). Que vote-t-il ?' },
+      { scrutin: 'VTANR5L17V1605', elu: RANCOULE, situation: 'Le 7 mai 2025, l’article 3 de cette même loi Garot propose de réguler l’installation des médecins pour les flécher vers les zones sous-dotées. Que vote Rancoule sur cet article ?' },
+      { scrutin: 'VTANR5L17V1607', elu: FALCON, situation: 'Falcon a aussi fait campagne contre les déserts médicaux de la 2ᵉ circonscription (Narbonne). Le 7 mai 2025, vote final sur la loi Garot. Que vote-t-il ?' },
+      { scrutin: 'VTANR5L17V456', elu: RANCOULE, situation: 'Rancoule dénonce publiquement l’accord UE-Mercosur (« on sacrifierait l’agriculture française au bénéfice de l’industrie allemande »). Pourtant, le 26 novembre 2024, l’Assemblée se prononce sur la déclaration du Gouvernement relative aux négociations en cours. Que vote-t-il ?' },
+      { scrutin: 'VTANR5L17V844', elu: RANCOULE, situation: 'Le 19 février 2025, l’Assemblée vote l’ensemble du projet de loi d’orientation pour la souveraineté alimentaire et agricole. Que vote Rancoule ?' },
+      { scrutin: 'VTANR5L17V8427', elu: RANCOULE, situation: 'Le 20 juillet 2026, l’Assemblée vote l’ensemble de la « loi d’urgence pour la protection et la souveraineté agricole », qui réautorise notamment l’acétamipride. Que vote Rancoule ?' },
+      { scrutin: 'VTANR5L17V8427', elu: JORDAN, situation: 'Même texte, le 20 juillet 2026 : la loi d’urgence agricole et l’acétamipride. Jordan siège depuis avril 2026. Que vote-t-il ?' },
+      { scrutin: 'VTANR5L17V918', elu: FALCON, situation: 'Falcon défend activement le vignoble narbonnais menacé par les vignes abandonnées. Le 6 mars 2025, l’Assemblée vote l’ensemble d’une loi instaurant des réponses adaptées aux vignes non cultivées. Que vote-t-il ?' },
+      { scrutin: 'VTANR5L17V6528', elu: RANCOULE, situation: 'La 3ᵉ circonscription abrite des parcs éoliens et des projets solaires. Le 12 mai 2026, l’Assemblée vote l’article 1ᵉʳ d’une loi visant à accélérer le développement des énergies renouvelables. Que vote Rancoule ?' },
+      { scrutin: 'VTANR5L17V8280', elu: JORDAN, situation: 'Le 15 juillet 2026, l’Assemblée vote en lecture définitive la loi relative au droit à l’aide à mourir. Que vote Jordan ?' },
+      { scrutin: 'VTANR5L17V10315', elu: JORDAN, situation: 'Le 3 décembre 2026, l’Assemblée vote l’ensemble d’une proposition de loi visant à garantir l’accès à un panier alimentaire à prix coûtant — Jordan y a déposé ses propres amendements. Que vote-t-il sur l’ensemble ?' },
+      { scrutin: 'VTANR5L17V10291', elu: JORDAN, situation: 'Le 3 décembre 2026, sur le texte du panier alimentaire à prix coûtant, son propre amendement n° 3 est soumis au vote. Que vote Jordan ?' },
+    ],
+  },
+  {
     id: 'collectivites', titre: 'Collectivités & territoires', accroche: 'Millefeuille territorial, moyens des communes…',
     questions: [
       { scrutin: 'VTANR5L17V9201', elu: JORDAN, situation: 'Le 29 octobre 2026, l’Assemblée vote l’article 1ᵉʳ d’une proposition de loi rétablissant le droit commun de la prescription acquisitive dans certaines collectivités d’outre-mer. Que vote Édouard Jordan ?' },
-      { scrutin: 'VTANR5L17V6037', elu: RANCOULE, situation: 'Le 8 avril 2026, l’Assemblée vote l’article 2 d’une proposition de loi visant à simplifier le millefeuille territorial par la « collectivité unique ». Que vote Julien Rancoule ?' },
       { scrutin: 'VTANR5L17V6041', elu: RANCOULE, situation: 'Le même jour, l’amendement de suppression de l’article 3 de ce texte sur la collectivité unique est soumis au vote. Que vote Julien Rancoule ?' },
     ],
   },
 ];
+
+// --- contexte chiffré sourcé (INSEE / France Travail, T3 2025) pour donner du corps aux conséquences ---
+const CONTEXTE = {
+  'VTANR5L17V7260': 'Contexte : 7,3 % de chômage en France, mais 10,5 % dans l’Aude (11,6 % à Narbonne, 9,9 % à Carcassonne-Limoux) — INSEE, T3 2025. Seuil de pauvreté : environ 1 337 €/mois pour une personne seule (60 % du niveau de vie médian, INSEE).',
+  'VTANR5L17V6900': 'Contexte : 7,3 % de chômage en France, 10,5 % dans l’Aude — INSEE, T3 2025. Seuil de pauvreté : ~1 337 €/mois (INSEE).',
+  'VTANR5L17V6901': 'Contexte : 7,3 % de chômage en France, 10,5 % dans l’Aude — INSEE, T3 2025. Seuil de pauvreté : ~1 337 €/mois (INSEE).',
+  'VTANR5L17V9237': 'Contexte : seuil de pauvreté ~1 337 €/mois pour une personne seule (INSEE) ; 10,5 % de chômage dans l’Aude (INSEE, T3 2025).',
+  'VTANR5L17V9238': 'Contexte : seuil de pauvreté ~1 337 €/mois (INSEE) ; 10,5 % de chômage dans l’Aude (INSEE, T3 2025).',
+  'VTANR5L17V9221': 'Contexte : seuil de pauvreté ~1 337 €/mois (INSEE) ; 10,5 % de chômage dans l’Aude (INSEE, T3 2025).',
+  'VTANR5L17V9236': 'Contexte : seuil de pauvreté ~1 337 €/mois (INSEE) ; 10,5 % de chômage dans l’Aude (INSEE, T3 2025).',
+  'VTANR5L17V10315': 'Contexte : seuil de pauvreté ~1 337 €/mois pour une personne seule (INSEE) ; 10,5 % de chômage dans l’Aude, 11,6 % à Narbonne (INSEE, T3 2025).',
+  'VTANR5L17V10291': 'Contexte : seuil de pauvreté ~1 337 €/mois (INSEE) ; 10,5 % de chômage dans l’Aude (INSEE, T3 2025).',
+};
+for (const serie of SERIES) for (const q of serie.questions) q.contexte = CONTEXTE[q.scrutin] || null;
 
 // --- validation : chaque question doit référencer un scrutin et un élu existants ---
 const scrutinsByUid = new Map(D.scrutins.map(s => [s.uid, s]));
@@ -130,6 +158,31 @@ for (const serie of SERIES) {
   serie.questions.sort((a, b) => impact(b) - impact(a));
 }
 
+// --- étayage : pour les scrutins sur amendement, récupérer l’exposé sommaire de l’amendement ---
+async function detailAmendement(uid) {
+  const s = scrutinsByUid.get(uid);
+  if (!s) return null;
+  const m = (s.objet || '').match(/amendement[s]?(?: de rédaction globale)? n°\s*(\d+)/i);
+  if (!m) return null;
+  const num = m[1];
+  try {
+    const r = await fetch('https://parlement.tricoteuses.fr/amendements/json?scrutinRefUid=' + uid + '&perPage=200&page=1');
+    const j = await r.json();
+    const rows = j.data || [];
+    const row = rows.find(a => String(a.numeroLong || '').startsWith(num)) || rows.find(a => String(a.numeroLong || '').includes(num));
+    if (!row) return null;
+    const txt = (row.exposeSommaire || row.dispositif || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+    return txt ? txt.slice(0, 450) : null;
+  } catch { return null; }
+}
+for (const serie of SERIES) for (const q of serie.questions) {
+  q.detail = await detailAmendement(q.scrutin);
+  if (q.detail) console.log('   détail ajouté pour ' + q.scrutin + ' : ' + q.detail.slice(0, 60) + '…');
+  await new Promise(r => setTimeout(r, 100));
+}
+
+
+
 // Regroupement par élu : une série par député RN (tous sujets mélangés) + une série Sénat (référence)
 const PAR_ELU = {
   PA793246: { id: 'falcon', titre: 'Frédéric Falcon — RN, 2ᵉ circonscription', accroche: 'Tous sujets mélangés : ses votes réels, mis en regard de sa posture politique.' },
@@ -150,7 +203,7 @@ const seriesParElu = [...groupes.values()].map(g => ({
   ...g,
   questions: g.questions
     .sort((a, b) => impact(b) - impact(a))
-    .map(q => ({ scrutin: q.scrutin, elu: q.elu, situation: q.situation, impact: impact(q) })),
+    .map(q => ({ scrutin: q.scrutin, elu: q.elu, situation: q.situation, impact: impact(q), detail: q.detail || null, contexte: q.contexte || null })),
 }));
 const out = { generatedAt: D.generatedAt, series: seriesParElu };
 
