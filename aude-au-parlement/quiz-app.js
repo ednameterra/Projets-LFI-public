@@ -57,27 +57,41 @@ function show(id) {
   for (const s of ['quiz-accueil', 'quiz-en-cours', 'quiz-fin']) $('#' + s).hidden = (s !== id);
 }
 
-function serieAvecBloc(s) {
-  let n = 0;
-  for (const q of s.questions) {
-    const scr = scrutinByUid(q.scrutin), e = eluByUid(q.elu);
-    const v = voteOf(scr, q.elu), b = positionBloc(scr);
-    if ((v === 'pour' || v === 'contre') && b && v === b) n++;
+// annonce « tous sujets confondus » : % de votes communs avec la majorité présidentielle, par député RN et global
+function blocGlobalRN() {
+  const rn = new Set(D.elus.filter(e => e.chambre === 'AN').map(e => e.uid));
+  let n = 0, m = 0;
+  for (const s of D.scrutins) {
+    const pos = positionBloc(s);
+    if (!pos) continue;
+    for (const u of rn) {
+      const v = s.votes && s.votes[u];
+      if (v === 'pour' || v === 'contre') { n++; if (v === pos) m++; }
+    }
   }
-  return n;
+  return { pct: n ? Math.round(100 * m / n) : null, n };
+}
+function annonceFinale() {
+  const g = blocGlobalRN();
+  const parElu = D.elus.filter(e => e.chambre === 'AN').map(e => {
+    const p = blocPctGlobal(e);
+    return e.prenom + ' ' + e.nom + ' : <strong>' + (p === null ? '—' : p + ' %') + '</strong>';
+  }).join(' · ');
+  return '<div class="reperes annonce-finale">' +
+    '<p class="rep-vedette">Tous sujets confondus : <strong>' + (g.pct === null ? '—' : g.pct + ' %') + '</strong> des votes des députés RN de l’Aude rejoignent la majorité présidentielle (' + g.n + ' votes pour/contre pris en compte).</p>' +
+    '<p class="rep-ligne">Par député — ' + parElu + '</p>' +
+    '<p class="rep-ligne">Détail scrutin par scrutin, sources officielles : <a href="donnees.html">page données complète →</a></p>' +
+    '</div>';
 }
 
 function renderAccueil() {
   const el = $('#quiz-accueil');
   el.innerHTML = '<h2>Choisissez une série</h2>' +
     '<p class="note">' + Q.series.length + ' séries · ' + Q.series.reduce((n, s) => n + s.questions.length, 0) + ' questions au total. Chaque question = un vote réel de vos élus de l’Aude.</p>' +
-    '<div class="series-grid">' + Q.series.map((s, i) => {
-      const ab = serieAvecBloc(s);
-      return '<div class="serie-carte"><h3>' + s.titre + '</h3><p class="note">' + s.accroche + '</p>' +
+    '<div class="series-grid">' + Q.series.map((s, i) =>
+      '<div class="serie-carte"><h3>' + s.titre + '</h3><p class="note">' + s.accroche + '</p>' +
       '<p class="note">' + s.questions.length + ' question' + (s.questions.length > 1 ? 's' : '') + (state.seriesFaites.has(s.id) ? ' · ✓ faite' : '') + '</p>' +
-      (ab ? '<p class="note serie-alerte">★ ' + ab + ' vote' + (ab > 1 ? 's' : '') + ' sur ' + s.questions.length + ' identique' + (ab > 1 ? 's' : '') + ' à la majorité présidentielle</p>' : '') +
-      '<button class="btn" data-serie="' + i + '">Commencer</button></div>';
-    }).join('') + '</div>' +
+      '<button class="btn" data-serie="' + i + '">Commencer</button></div>').join('') + '</div>' +
     '<p style="margin-top:18px"><button class="btn secondaire" id="btn-tout">Tout enchaîner (' + Q.series.reduce((n, s) => n + s.questions.length, 0) + ' questions)</button></p>';
   el.querySelectorAll('[data-serie]').forEach(b => b.addEventListener('click', () => startSerie(+b.dataset.serie, false)));
   $('#btn-tout').addEventListener('click', () => startSerie(0, true));
@@ -187,9 +201,9 @@ function renderFinSerie() {
       ? '<button class="btn" id="btn-serie-suivante">Série suivante : ' + Q.series[reste[0]].titre + ' →</button> '
       : '') +
     (state.avecBloc
-      ? '<p class="rep-vedette">★ Sur les ' + state.total + ' questions jouées, <strong>' + state.avecBloc + ' votes</strong> des députés de l’Aude sont identiques à ceux de la majorité présidentielle.</p>' : '') +
+      ? '<p class="rep-vedette">★ Sur les ' + state.total + ' questions jouées, <strong>' + state.avecBloc + ' votes</strong> sont identiques à ceux de la majorité présidentielle.</p>' : '') +
     (toutFait
-      ? '<p class="note">Vous avez fait toutes les séries — score global ' + state.score + '/' + state.total + '.</p>' : '') +
+      ? '<p class="note">Vous avez fait toutes les séries — score global ' + state.score + '/' + state.total + '.</p>' + annonceFinale() : '') +
     '<p style="margin-top:14px"><a class="btn cta-donnees" href="donnees.html">Voir toutes les données des élus de l’Aude →</a></p>' +
     '<p><button class="btn secondaire" id="btn-accueil">← Toutes les séries</button></p>' +
     '</div>';
@@ -210,6 +224,6 @@ async function boot() {
   }
   renderAccueil();
   // exposé pour les tests automatisés
-  window.__quiz = { state, startSerie, renderAccueil, renderQuestion, renderFinSerie, repondre, questionCourante, voteOf, scrutinByUid, eluByUid, positionBloc, positionGroupe, blocPctGlobal };
+  window.__quiz = { state, startSerie, renderAccueil, renderQuestion, renderFinSerie, repondre, questionCourante, voteOf, scrutinByUid, eluByUid, positionBloc, positionGroupe, blocPctGlobal, blocGlobalRN, annonceFinale };
 }
 boot();
