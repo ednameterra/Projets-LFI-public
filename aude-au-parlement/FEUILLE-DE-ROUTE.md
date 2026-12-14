@@ -11,7 +11,8 @@ Objectif : un site 100 % factuel (données primaires du Parlement, ODbL) qui con
 5. **Page données (`donnees.html`)** — ✅ fait. Fiches (présence, barre de répartition, % bloc présidentiel), sujets vulgarisés (« En clair » + glossaire), tableau par thème des votes communs avec la majorité présidentielle + 3 piliers (services publics / peuple / biodiversité), activité, table de tous les scrutins.
 6. **Habillage & légal** — ✅ charte (Fraunces/Inter, 5 couleurs), fondus entre pages. ⚠️ à faire avant campagne : remplacer le placeholder éditeur par nom + contact réel ; vérifier l'absence de pub ; préparer la désactivation du refresh la veille du scrutin (silence électoral).
 7. **Déploiement** — ✅ GitHub Pages (main / root), sous-dossier `aude-au-parlement/`. Push via l'app GitHub (séquentiels).
-8. **Recette** — ✅ tests locaux à chaque étape (rendu stub DOM : quizz 29/29, page données OK) + vérif live (HTTP 200 + marqueurs) après chaque push.
+8. **Recette** — ✅ tests locaux à chaque étape (rendu stub DOM) + vérif live (HTTP 200 + marqueurs) après chaque push.
+9. **Deux volets** — ✅ fait. **Volet présidentielle** (`presidentielle.html`, statique sourcé) : programme RN (dernier livret 2022 ; pas de livret 2027 officiel à ce jour, Le Pen candidate depuis 07/2026) vs 7 enjeux de l'Aude (pouvoir d'achat/énergie, santé/déserts médicaux, Mercosur/viticulture, audiovisuel public, éolien/biodiversité, SDIS 11, sécurité) — chaque carte cite sa source et renvoie vers les votes. **Volet législatives** (`index.html` quizz + `donnees.html`) : votes réels des 3 députés RN. Navigation entre les deux volets dans tous les headers. `territoire.html` = redirect vers `presidentielle.html`.
 
 ## Règles intangibles
 
