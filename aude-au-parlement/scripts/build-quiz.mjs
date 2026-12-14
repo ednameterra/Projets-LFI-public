@@ -117,6 +117,26 @@ const CONTEXTE = {
 };
 for (const serie of SERIES) for (const q of serie.questions) q.contexte = CONTEXTE[q.scrutin] || null;
 
+// --- règle éditoriale : on ne garde que les votes CONTRE le social, le travail, les services publics, l'écologie, la santé ---
+// (les votes alignés avec les postures RN — agriculture, sécurité, vignes, alimentation, climat voté POUR — sont retirés)
+const RETirer = new Set([
+  'VTANR5L17V8280|PA840745',  // aide à mourir — posture RN
+  'VTANR5L17V9201|PA840745',  // prescription acquisitive OM — hors piliers
+  'VTANR5L17V10291|PA840745', // son propre amendement panier alimentaire (vote POUR le social)
+  'VTANR5L17V5435|PA793246',  // éducation à l'alimentation — vote POUR pro-santé
+  'VTANR5L17V1624|PA793246',  // mineurs délinquants ensemble — posture sécurité RN
+  'VTANR5L17V1623|PA793246',  // motion de rejet préalable mineurs — idem
+  'VTANR5L17V2262|PA793246',  // encadrement des loyers outre-mer — vote POUR pro-social
+  'VTANR5L17V918|PA793246',   // vignes non cultivées — posture agriculture RN
+  'VTANR5L17V9221|PA793246',  // sous-amendement 100 % soins — vote POUR pro-social
+  'VTANR5L17V9236|PA793246',  // idem
+  'VTANR5L17V844|PA793254',   // souveraineté alimentaire ensemble — vote POUR pro-agriculture
+  'VTANR5L17V2653|PA793254',  // programmation énergie-climat ensemble — vote POUR pro-écologie
+  'VTANR5L17V804|PA793254',   // amendement Terlier mineurs — sécurité, hors piliers
+]);
+for (const serie of SERIES) serie.questions = serie.questions.filter(q => !RETirer.has(q.scrutin + '|' + q.elu));
+console.log('   après règle éditoriale : ' + SERIES.reduce((n, x) => n + x.questions.length, 0) + ' questions conservées');
+
 // --- validation : chaque question doit référencer un scrutin et un élu existants ---
 const scrutinsByUid = new Map(D.scrutins.map(s => [s.uid, s]));
 const elusByUid = new Map(D.elus.map(e => [e.uid, e]));
