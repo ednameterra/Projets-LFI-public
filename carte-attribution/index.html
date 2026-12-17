@@ -455,7 +455,7 @@
     <ol>
       <li><b>Créez votre groupement</b> (champ « Nouveau groupement ») : il est sélectionné automatiquement.</li>
       <li><b>Cliquez sur les communes</b> pour les attribuer au groupement actif. Une commune déjà prise change automatiquement de main (pas de doublon).</li>
-      <li>La <b>gomme</b> libère une commune ; le <b>clic droit</b> sur un groupement le renomme ; ✕ le supprime ; le bouton <b>⏸ / ▶</b> désactive ou réactive un groupement (désactivé = son territoire redevient libre, ses données sont conservées) ; cliquez sur la <b>pastille</b> de couleur d'un groupement pour la changer (couleurs FI, en évitant les doublons).</li>
+      <li><b>Re-cliquer</b> sur une commune du groupement sélectionné la libère (pour libérer la commune d’un autre groupement, sélectionnez d’abord celui-ci) ; le <b>clic droit</b> sur un groupement le renomme ; ✕ le supprime ; le bouton <b>⏸ / ▶</b> désactive ou réactive un groupement (désactivé = son territoire redevient libre, ses données sont conservées) ; cliquez sur la <b>pastille</b> de couleur d'un groupement pour la changer (couleurs FI, en évitant les doublons).</li>
       <li><b>Recherche</b> : tapez quelques lettres dans « Rechercher une commune » — des <b>suggestions</b> apparaissent (insensibles aux majuscules et accents). Flèches ↑ ↓ pour naviguer, <b>Entrée</b> ou clic pour zoomer.</li>
       <li><b>Limoux</b> est découpée en 3 secteurs (République, Guynemer, Saint-Jean), d’après l’adresse des 3 GA limouxin : chaque secteur s’attribue séparément.</li>
       <li><b>Carcassonne</b> est partagée entre circonscriptions : seule sa partie en 3ᵉ circo est affichée (quartiers Saint-Jacques, Le Viguier, Grèzes, Salvaza).</li>
@@ -1053,10 +1053,6 @@ function onCommuneClick(code) {
     showToast("Sélectionnez d'abord un groupement dans le panneau de gauche.");
     return;
   }
-  if (activeGroup === "erase") {
-    unassign(code);
-    return;
-  }
   const current = actifs().find(g => g.communes.includes(code));
   if (current && current.id === activeGroup) {
     unassign(code);
@@ -1331,7 +1327,7 @@ function drawHlRing(codes) {
 function applyHighlight() {
   if (!geoLayer) return;
   const target = hoverGA ? (hoverGA === "none" ? null : groupements.find(g => g.id === hoverGA))
-    : (activeGroup && activeGroup !== "erase" ? groupements.find(g => g.id === activeGroup) : null);
+    : (activeGroup ? groupements.find(g => g.id === activeGroup) : null);
   geoLayer.eachLayer(l => {
     const code = l.feature.properties.code;
     const base = currentStyle(code);
@@ -1347,13 +1343,6 @@ function applyHighlight() {
 function renderGroupements() {
   const box = document.getElementById("groupements");
   box.innerHTML = "";
-  const erase = document.createElement("div");
-  erase.className = "brush-item" + (activeGroup === "erase" ? " active" : "");
-  erase.style.color = "#FFFCF4";
-  erase.innerHTML = `<div class="bi-main"><span class="swatch" style="background:#212320;border:1px solid #5a5b57"></span> Gomme (libérer une commune)</div>`;
-  erase.onclick = () => { activeGroup = "erase"; renderGroupements(); };
-  box.appendChild(erase);
-
   groupements.forEach(g => {
     const div = document.createElement("div");
     div.className = "brush-item" + (activeGroup === g.id ? " active" : "") + (g.actif === false ? " off" : "");
@@ -1471,7 +1460,7 @@ function renderGroupements() {
   });
   const mode = document.getElementById("brushMode");
   const g = groupements.find(g => g.id === activeGroup);
-  mode.textContent = g ? `→ pinceau : ${g.nom}` : (activeGroup === "erase" ? "→ gomme" : "");
+  mode.textContent = g ? `→ pinceau : ${g.nom}` : "";
   applyHighlight();
 }
 
