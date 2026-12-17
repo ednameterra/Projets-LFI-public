@@ -94,7 +94,7 @@
     border-radius: 8px; border: 1px solid #7b13d6; background: #FFFCF4; color: #212320; outline: none; }
   #newGrpRow .ghost { padding: 8px 12px; font-size: 0.85rem; }
   #newGrpName:focus { border-color: #f9c900; }
-  .gap-block { margin-top: 10px; padding-top: 8px; border-top: 1px solid rgba(255,252,244,.18); }
+  .gap-block { margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid rgba(255,252,244,.18); }
   .ga-item {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     font-size: 0.78rem; padding: 5px 8px; border-radius: 8px;
@@ -351,12 +351,6 @@
       <details class="fold" id="foldGrp">
         <summary class="section-title">Groupements <span id="brushMode" style="text-transform:none;letter-spacing:0"></span></summary>
         <div class="fold-body">
-          <div id="newGrpRow">
-            <input id="newGrpName" type="text" maxlength="60" placeholder="Nouveau groupement…" list="gaOfficial" autocomplete="off">
-            <datalist id="gaOfficial"></datalist>
-            <button class="ghost" id="newGrpBtn">Créer</button>
-          </div>
-          <div id="groupements" class="brush"></div>
           <div class="gap-block">
             <div class="section-title" style="font-size:.72rem">Rechercher une commune</div>
             <div id="searchWrap">
@@ -364,6 +358,12 @@
               <div id="searchSuggest" role="listbox"></div>
             </div>
           </div>
+          <div id="newGrpRow">
+            <input id="newGrpName" type="text" maxlength="60" placeholder="Nouveau groupement…" list="gaOfficial" autocomplete="off">
+            <datalist id="gaOfficial"></datalist>
+            <button class="ghost" id="newGrpBtn">Créer</button>
+          </div>
+          <div id="groupements" class="brush"></div>
         </div>
       </details>
 
