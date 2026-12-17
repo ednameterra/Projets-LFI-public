@@ -1,0 +1,249 @@
+REPÈRES D'ATTRIBUTION ET PLAN DE RÉPARTITION DES TERRITOIRES LIBRES
+3e circonscription de l'Aude — France insoumise
+Décembre 2026 (données : législatives T2 2024, Action Populaire décembre 2026)
+
+===================================================================
+
+1. LA QUESTION DE DÉPART
+------------------------
+Comment répartir équitablement les territoires entre groupements d'action (GA) ?
+De quoi a-t-on besoin par groupement : combien de membres actifs, pour combien
+d'habitants (ou d'inscrits), et avec quelle contrainte de distance ?
+
+Deux critères ont été retenus et croisés :
+  - un critère de CHARGE : inscrits par membre actif (le porte-à-porte se fait
+    auprès des inscrits, pas des habitants ; les communes sont un mauvais
+    étalon car leurs tailles sont très inégales) ;
+  - un critère de DÉPLACEMENT : kilomètres entre le domicile du GA et ses
+    communes (au-delà d'environ 25-30 min de route, la participation s'effondre).
+
+===================================================================
+
+2. CE QUE LA FI CHIFFRE (SOURCES EXTERNES)
+------------------------------------------
+La FI ne publie nulle part de norme du type « X membres actifs pour Y
+habitants ». En revanche, quatre points d'appui chiffrés existent et convergent :
+
+  a) Chiffres du mouvement (limite haute)
+     - Inscrits « insoumis·es » (gratuit, sans cotisation) : ~370 000
+       revendiqués — soit ~1 insoumis·e pour 185 habitants.
+     - Membres juridiques de l'association AFLFI : 3 (les insoumis·es ne
+       paient pas de cotisation, l'inscription en ligne est gratuite).
+     - Votants à l'Assemblée représentative d'avril 2026 : 68 120
+       (62 783 à la consultation interne de juin 2025). C'est le meilleur
+       proxy public du « noyau réellement engagé » :
+       ~1 engagé·e pour 725 inscrits, soit ~1 pour 1 000 habitants.
+
+  b) La charte des groupes d'action (le repère le plus direct)
+     - Un GA se crée à 2 personnes minimum.
+     - Certification à partir de 3 membres actifs, plus 3 actions de terrain
+       (porte-à-porte, tracts, caravane) dans les 2 derniers mois, plus
+       1 mois d'existence, plus binôme d'animation paritaire.
+     - « Invités à se diviser dès lors qu'ils réunissent une douzaine de
+       participant·es actifs » (~12) — l'aide en ligne d'Action Populaire
+       parle de groupes « ne regroupant pas 11 membres actifs ».
+     - Échelle des GA : « quartier, villages ou petites villes, cantons »,
+       PAS la circonscription : la distance est maîtrisée par la taille
+       géographique du GA, d'où la règle de division à ~12 actifs.
+
+  c) Le maillage réel sur Action Populaire (comptage décembre 2026)
+     - 5 681 groupes locaux actifs téléchargés sur actionpopulaire.fr.
+     - 68 120 engagés / 5 681 GA ≈ 12 actifs par GA en moyenne
+       — exactement la règle de la charte.
+     - 5 681 GA / 68,4 M habitants ≈ 1 GA par ~12 000 habitants
+       (soit ~1 GA par ~8 700 inscrits).
+     - Brochure officielle FI (janvier 2024) : « 4 000 groupes d'action,
+       dont près de 2 000 certifiés ».
+
+  d) La littérature
+     - Aucune étude académique ou partisane publiée de densité militante par
+       territoire en France. Les travaux Fondation Jean-Jaurès / CEVIPOF
+       portent sur les sympathies partisanes, pas sur les ratios de terrain.
+
+===================================================================
+
+3. LE REPÈRE RECOMMANDÉ POUR LA CIRCO
+-------------------------------------
+Croisement des quatre sources (charte, maillage réel, noyau engagé) :
+
+  ~ 1 membre actif pour 600 à 750 inscrits
+  ~ 1 membre actif pour 800 à 1 000 habitants
+  ~ un GA « à l'équilibre » de 12 actifs couvre raisonnablement
+    7 500 à 9 000 inscrits.
+
+La 3e circonscription est exactement dans la norme :
+  - 89 852 inscrits (législatives T2 2024) pour ~140 membres actifs
+    = 1 actif / 642 inscrits (~1/800 habitants).
+La marge de progression n'est donc pas le ratio global, mais les GA carencés
+et les territoires encore libres (voir sections 5 à 7).
+
+===================================================================
+
+4. LA DIMENSION DISTANCE
+------------------------
+La 3e circonscription est la plus vaste du département (près de la moitié de
+l'Aude) :
+
+  - Superficie : ~3 930 km2 (contre ~1 100 pour la 1re et ~1 300 pour la 2e).
+  - Diamètre à vol d'oiseau : 95 km (Marquein <-> Paziols), soit ~120-130 km
+    par la route — les routes des Corbières et du Pays de Sault sont très
+    sinueuses.
+  - À effectif égal, un GA rural parcourt ici 3 à 5 fois plus de kilomètres
+    qu'un GA urbain : le ratio inscrits/actif seul ne suffit pas.
+
+Distances actuelles (domicile -> communes attribuées, à vol d'oiseau) :
+
+  GA                              actifs  communes   km max   km moyen
+  Limoux Causes Communes               8        20       15          9
+  Groupe d'action Limoux et environs    ?         1        -          -
+  Résistance - Limoux                  22         1        -          -
+  Insoumis chauriens                   16         1        -          -
+  Groupe d'action de La Piège (pause)   3         1        -          -
+  Saint-Pierre-Lagrasse (pause)         4         1        -          -
+  Corbières occidentales (pause)        4         1        -          -
+  Sougraigne (pause)                    8         1        -          -
+  Bram                                 15        15       14          7
+  Montolieu Insoumise                  15        17       17          8
+  HVA (Haute Vallée Audoise)           21        10       10          6
+  GA Insoumis du Quercorb               8        12       11          6
+
+Aucun GA ne dépasse 17 km de son domicile : l'attribution actuelle respecte
+la logique de proximité.
+
+Seuil de vigilance retenu : ~15-20 km en moyenne, 20 km maximum à vol
+d'oiseau (~25 km de route) entre le domicile et une commune attribuée.
+
+===================================================================
+
+5. ÉTAT ACTUEL DES GA (PLAFOND 750 INSCRITS/ACTIF)
+--------------------------------------------------
+  GA                              actifs  inscrits actuels  inscrits/actif  verdict
+  Limoux Causes Communes               8             9 436           1 179  SATURÉ
+  Limoux et environs                    ?                 ?              ?  HORS ANALYSE (*)
+  Bram                                 15            10 626             708  à la limite
+  Insoumis chauriens                   16             7 324             457  marge ~4 700
+  Montolieu Insoumise                  15             6 547             436  marge ~4 700
+  GA Insoumis du Quercorb               8             1 896             237  marge ~4 100
+  Résistance - Limoux                  22             6 254             284  marge ~10 200
+  HVA                                  21             3 899             185  marge ~11 800
+  4 GA en pause                        19               411              --  non receveurs
+
+(*) Limoux et environs : aucune information d'effectif disponible ; à éclaircir
+avant tout chiffrage. À noter aussi : les inscrits de Limoux (6 254) sont
+comptés en entier pour chaque GA limouxin (les données électorales vont à la
+commune, pas au bureau de vote). Le bassin limouxin (LCC + Résistance-Limoux)
+représente au total 30 actifs pour ~9 400 inscrits réels, soit ~314
+inscrits/actif : collectivement très en dessous de la capacité.
+
+===================================================================
+
+6. PLAN D'ATTRIBUTION DES TERRITOIRES LIBRES
+--------------------------------------------
+Méthode : chaque commune libre va au GA ACTIF le plus proche, sous deux
+contraintes — plafond de 750 inscrits par actif, et 20 km maximum du domicile
+(vol d'oiseau). Résultat :
+
+  GA receveur           +communes  +inscrits  ratio final  km max
+  Résistance - Limoux          39      9 133          699       20
+  HVA                          40      5 938          468       20
+  Montolieu Insoumise           6      5 063          774       19
+  Insoumis chauriens            6      4 880          762       15
+  GA Insoumis du Quercorb      22      2 595          561       20
+  Bram                          1      1 059          779 (*)   13
+
+  (*) dépassement léger du plafond (Alairac, 1 059 inscrits) — soit on
+  l'accepte, soit Alairac reste libre en attendant un nouveau GA.
+
+Détail des principales communes attribuées :
+  - Résistance - Limoux : Pieusse (720), Pomas (711), Saint-Hilaire (579),
+    Cournanel (541), Preixan (484), Cépie (481), Lauraguel (445), Roullens
+    (405), Verzeille (339), Alet-les-Bains (316), Alaigne (179)... — tout le
+    bassin limouxin (39 communes).
+  - HVA : Espéraza (1 339), Val-du-Faby (477), Campagne-sur-Aude (455),
+    Montazels (414), Axat (387), Ginoles, Antugnac, Bugarach, Rennes-les-Bains,
+    Rennes-le-Château... — la vallée de l'Aude (40 communes ; Quillan est déjà
+    dans son territoire).
+  - Montolieu Insoumise : Pezens (1 203), Lavalette (1 172), Arzens (922),
+    Villesèquelande (716), Caux-et-Sauzens (673), Issel (377).
+  - Insoumis chauriens : Villeneuve-la-Comptal (1 005), Labastide-d'Anjou
+    (924), Villasavary (893), Saint-Martin-Lalande (800), Mas-Saintes-Puelles
+    (694), Salles-sur-l'Hers (564).
+  - Quercorb : Puivert (412), Belcaire (343), Roquefeuil (254), Nébias (204),
+    Espezel (180), Belvis (162)... — plateau du Sault ouest (22 communes).
+  - Bram : Alairac (1 059).
+
+Total attribué par ce plan : 115 communes, ~28 700 inscrits.
+
+===================================================================
+
+7. CE QUI RESTE SANS RECEVEUR : LES FUTURS GA À CRÉER
+-----------------------------------------------------
+98 communes (~14 400 inscrits) sont à plus de 20 km de tout GA actif non
+saturé. Elles dessinent très nettement les GA de demain :
+
+  Zone future                        communes  inscrits  pôle naturel suggéré
+  Corbières orientales (Lagrasse,          31     4 724  Lagrasse ou Tuchan
+  Tuchan, Val-de-Dagne, Paziols,
+  Talairan...)
+  Lauragais ouest (autour de               34     5 013  Belpech
+  Belpech, Montferrand,
+  Saint-Michel-de-Lanès...)
+  Pays de Sault (Camurac, Rodome,          ~15     ~1 000  Belcaire
+  Niort-de-Sault, Roquefort-de-Sault...)
+  Montagne Noire nord (Sainte-Eulalie)      1       373  à rattacher à
+                                                          Montolieu ou Saissac
+
+Rappel de la charte : 3 membres actifs suffisent pour créer et certifier un
+GA — la réponse aux zones carencées est l'ancrage local, pas l'étirement des
+GA existants.
+
+===================================================================
+
+8. LE CAS CARCASSONNE
+---------------------
+La partie de Carcassonne en 3e circo (quartiers Saint-Jacques, Le Viguier,
+Grèzes, Salvaza) compte 6 619 inscrits. À 14 km de Montolieu, elle lui
+reviendrait mécaniquement — mais avec autant d'habitants que tout le Pays de
+Sault et le Lauragais ouest réunis, elle justifierait son PROPRE GA
+carcassonnais (d'autant que la ville est partagée entre deux circonscriptions).
+Recommandation : la laisser hors du plan mécanique et en faire un chantier
+de création dédié.
+
+===================================================================
+
+9. HYPOTHÈSES ET LIMITES
+------------------------
+  - Effectifs « membres actifs » auto-déclarés sur Action Populaire
+    (statut géré par les animateur·rices) ; ce n'est pas un adhérent légal.
+  - Inscrits par commune : législatives T2 2024 (Ministère de l'Intérieur) ;
+    Limoux comptée en entier pour chaque GA limouxin (voir note section 5).
+  - Repère 600-750 inscrits/actif : reconstruction à partir de la charte FI
+    (division à ~12 actifs), du maillage réel AP (~12 actifs/GA) et du proxy
+    du noyau engagé (1/725 inscrits) — les trois convergent, mais il ne
+    s'agit pas d'une norme officielle publiée par la FI.
+  - Distances à vol d'oiseau entre centroïdes communaux, multipliées
+    environ par 1,3 pour estimer la route.
+  - Le plan de la section 6 est un point de départ mécanique : les
+    ajustements politiques (décisions collectives des camarades) priment.
+
+===================================================================
+
+10. SOURCES
+-----------
+  - Charte des groupes d'action de la France insoumise :
+    lafranceinsoumise.fr/groupes-action/charte-groupes-action-de-france-insoumise/
+  - Aide en ligne Action Populaire (statuts membre actif / abonné·e, division
+    des groupes) : infos.actionpopulaire.fr/groupes/
+  - Livret de l'animateur et de l'animatrice (2023) :
+    infos.actionpopulaire.fr (PDF, 80 pages)
+  - Brochure officielle FI (janvier 2024) : materiel.actionpopulaire.fr
+  - Texte « Pour une majorité populaire, renforcer la France insoumise pour
+    gagner » (AR 2022) : lafranceinsoumise.fr
+  - Assemblée représentative avril 2026 (68 120 votants) : lapetiteboussole.com
+  - Consultation interne juin 2025 (62 783 votants) : france-politique.fr
+  - Inscrits électoraux : Ministère de l'Intérieur
+    (49,3 M au 8 mai 2024 ; ~50,2 M en février 2026, INSEE)
+  - Carte des GA d'Action Populaire (comptage 5 681 groupes, décembre 2026) :
+    actionpopulaire.fr/carte/
+  - Données de la carte : résultats par commune et bureaux (data.gouv.fr,
+    Ministère de l'Intérieur), contours communaux (geo.api.gouv.fr).

@@ -12,6 +12,11 @@ Fonctionne sur navigateur (ordinateur et téléphone), sans installation ni
 compte. Page unique autonome : Leaflet, contours communaux via geo.api.gouv.fr,
 fond de carte OpenStreetMap.
 
+**Repères de chiffrage et plan de répartition des territoires libres** :
+voir le document `plan-attribution-territoires.txt` (décembre 2026) — norme
+~600-750 inscrits par membre actif, contrainte de distance, état des GA,
+attribution proposée des communes libres et zones de futurs GA à créer.
+
 ## Règles d'utilisation
 
 > **Chacun modifie sa propre copie ; les données voyagent uniquement par liens envoyés au coordinateur, qui détient la version de référence.**
