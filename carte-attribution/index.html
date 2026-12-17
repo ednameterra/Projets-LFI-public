@@ -650,7 +650,7 @@ map.getPane("veil").style.zIndex = 350;
     .catch(() => {})
 );
 
-fetch("https://geo.api.gouv.fr/communes?codeDepartement=11&format=geojson&geometry=contour")
+fetch("communes-circo3.geojson?v=785fa2bac5").catch(()=>fetch("https://geo.api.gouv.fr/communes?codeDepartement=11&format=geojson&geometry=contour"))
   .then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
   .then(gj => {
     gj.features = gj.features.filter(f => CIRCO_CODES.has(f.properties.code));
