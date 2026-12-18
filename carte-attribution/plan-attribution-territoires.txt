@@ -213,6 +213,41 @@ Autres groupes marqués « créés récemment » dans la circo : les 4 GA en pau
 (La Piège, Saint-Pierre-Lagrasse, Corbières occidentales, Sougraigne) et
 « Groupe d'action Limoux et environs » (effectif inconnu).
 
+COMPLÉMENT — relevé API publique d'Action Populaire (décembre 2026).
+Chaque groupe expose publiquement : son nombre de membres actifs, sa date de
+création exacte, son nombre d'événements et son statut de certification —
+mais PAS la liste de ses membres ni leurs dates d'arrivée (réservées aux
+animateur·rices ; la liste d'émargement est réservée aux gestionnaires
+connectés). Dates de création exactes et effectifs au jour du relevé :
+
+  Groupe                              actifs  créé le     événements  certifié
+  La quille insoumise (Quillan)            9  16/12/2026           0  non
+  Saissac insoumise                        1  15/12/2026           0  non
+  Limoux Causes Communes                  11  14/11/2026          20  OUI
+  Groupe d'action Limoux et environs       2  09/11/2026           0  non
+  HVA (Haute Vallée Audoise)              27  24/09/2026          13  OUI
+  Montolieu Insoumise                     16  05/09/2026          10  OUI
+  Groupe d'action de La Piège              3  13/06/2026           0  non
+  Groupe action Saint-Pierre-Lagrasse      4  11/05/2026           0  non
+  Corbières occidentales                   4  07/05/2026           1  non
+  Groupe d'action Castelnaudary (*)        3  27/09/2025           1  non
+  GA Insoumis du Quercorb                  8  02/03/2025          16  OUI
+  Insoumis chauriens                      19  24/09/2024          34  OUI
+  Bram                                    14  17/06/2024          30  OUI
+  Sougraigne                               8  15/02/2021           3  non
+  Résistance - Limoux                     24  04/08/2017         144  OUI
+
+  (*) troisième groupe absent de la carte (distinct des Insoumis chauriens).
+
+Évolution des effectifs depuis le semis de la carte (novembre 2025) :
+HVA +6 (21->27), chauriens +3 (16->19), LCC +3 (8->11, groupe recréé en
+novembre 2026), Résistance-Limoux +2 (22->24), Montolieu +1 (15->16),
+Bram -1 (15->14), Quercorb et Sougraigne stables. Les nouveaux militants
+récents se concentrent donc dans : La quille (9), LCC (11), HVA (+6),
+chauriens (+3) et Saissac (1) — ce sont eux les cibles prioritaires de
+formation. Pour le détail individuel des arrivées (dates, parcours), passer
+par les animateur·rices de chaque groupe : c'est une donnée non publique.
+
 ===================================================================
 
 8. LE CAS CARCASSONNE
