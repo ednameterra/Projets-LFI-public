@@ -197,6 +197,22 @@ Rappel de la charte : 3 membres actifs suffisent pour créer et certifier un
 GA — la réponse aux zones carencées est l'ancrage local, pas l'étirement des
 GA existants.
 
+MISE À JOUR (relevé Action Populaire de décembre 2026) : deux nouveaux GA ont
+été créés dans la circo LA SEMAINE MÊME où ce plan a été calculé :
+
+  - « La quille insoumise » (Quillan, 11500) : 9 membres actifs, créé en
+    décembre 2026 ; périmètre annoncé : Quillan, Axat et les villages de la
+    vallée de l'Aude, du Rebenty et de la Boulzane. La zone « pôle Quillan »
+    n'est donc plus orpheline — à coordonner avec la HVA (Chevauchement
+    possible : la HVA détient déjà Quillan dans son territoire de référence).
+  - « Saissac insoumise » (11310) : 1 membre actif, créé en décembre 2026.
+    La Montagne Noire nord a donc son pôle en germe (rattacher Sainte-Eulalie
+    et les communes voisines plutôt qu'à Montolieu).
+
+Autres groupes marqués « créés récemment » dans la circo : les 4 GA en pause
+(La Piège, Saint-Pierre-Lagrasse, Corbières occidentales, Sougraigne) et
+« Groupe d'action Limoux et environs » (effectif inconnu).
+
 ===================================================================
 
 8. LE CAS CARCASSONNE
@@ -244,6 +260,11 @@ de création dédié.
   - Inscrits électoraux : Ministère de l'Intérieur
     (49,3 M au 8 mai 2024 ; ~50,2 M en février 2026, INSEE)
   - Carte des GA d'Action Populaire (comptage 5 681 groupes, décembre 2026) :
-    actionpopulaire.fr/carte/
+    actionpopulaire.fr/carte/ — la carte AP dispose d'un filtre « Groupes
+    créés récemment » (872 groupes au niveau national, dont 6 dans la 3e
+    circo), et chaque fiche de groupe affiche sa date de création et son
+    nombre de membres actifs. En revanche, AP ne publie pas les dates
+    d'arrivée individuelles des militant·es (données réservées aux
+    animateur·rices de groupe et à la boucle départementale).
   - Données de la carte : résultats par commune et bureaux (data.gouv.fr,
     Ministère de l'Intérieur), contours communaux (geo.api.gouv.fr).
